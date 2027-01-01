@@ -28,7 +28,7 @@ import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.*
 
-class RustWebChromeClient(private val activity: WryActivity, private val webViewId: String) : WebChromeClient() {
+class RustWebChromeClient(private val activity: FunxbrowserActivity, private val webViewId: String) : WebChromeClient() {
   private companion object {
     const val PERMISSION_REQUEST_DEFAULT = 0
     const val PERMISSION_REQUEST_ALLOW = 1

@@ -15,7 +15,7 @@ use objc2_web_kit::{WKScriptMessage, WKScriptMessageHandler, WKUserContentContro
 
 pub const IPC_MESSAGE_HANDLER_NAME: &str = "ipc";
 
-pub struct WryWebViewDelegateIvars {
+pub struct FunxbrowserWebViewDelegateIvars {
   pub controller: Retained<WKUserContentController>,
   pub ipc_handler: Box<dyn Fn(Request<String>)>,
 }
@@ -23,23 +23,23 @@ pub struct WryWebViewDelegateIvars {
 define_class!(
   #[unsafe(super(NSObject))]
   #[thread_kind = MainThreadOnly]
-  #[ivars = WryWebViewDelegateIvars]
-  pub struct WryWebViewDelegate;
+  #[ivars = FunxbrowserWebViewDelegateIvars]
+  pub struct FunxbrowserWebViewDelegate;
 
-  unsafe impl NSObjectProtocol for WryWebViewDelegate {}
+  unsafe impl NSObjectProtocol for FunxbrowserWebViewDelegate {}
 
-  unsafe impl WKScriptMessageHandler for WryWebViewDelegate {
+  unsafe impl WKScriptMessageHandler for FunxbrowserWebViewDelegate {
     // Function for ipc handler
     #[unsafe(method(userContentController:didReceiveScriptMessage:))]
     fn did_receive(
-      this: &WryWebViewDelegate,
+      this: &FunxbrowserWebViewDelegate,
       _controller: &WKUserContentController,
       msg: &WKScriptMessage,
     ) {
       // Safety: objc runtime calls are unsafe
       unsafe {
         #[cfg(feature = "tracing")]
-        let _span = tracing::info_span!(parent: None, "wry::ipc::handle").entered();
+        let _span = tracing::info_span!(parent: None, "funxbrowser::ipc::handle").entered();
 
         let ipc_handler = &this.ivars().ipc_handler;
         let body = msg.body();
@@ -73,18 +73,19 @@ define_class!(
   }
 );
 
-impl WryWebViewDelegate {
+impl FunxbrowserWebViewDelegate {
   pub fn new(
     controller: Retained<WKUserContentController>,
     ipc_handler: Box<dyn Fn(Request<String>)>,
     mtm: MainThreadMarker,
   ) -> Retained<Self> {
-    let delegate = mtm
-      .alloc::<WryWebViewDelegate>()
-      .set_ivars(WryWebViewDelegateIvars {
-        ipc_handler,
-        controller,
-      });
+    let delegate =
+      mtm
+        .alloc::<FunxbrowserWebViewDelegate>()
+        .set_ivars(FunxbrowserWebViewDelegateIvars {
+          ipc_handler,
+          controller,
+        });
 
     let delegate: Retained<Self> = unsafe { msg_send![super(delegate), init] };
 

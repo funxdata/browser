@@ -14,9 +14,9 @@ use objc2_foundation::{
   NSObjectNSKeyValueObserverRegistration, NSObjectProtocol, NSString, ns_string,
 };
 
-use crate::WryWebView;
+use crate::FunxbrowserWebView;
 pub struct DocumentTitleChangedObserverIvars {
-  pub object: Retained<WryWebView>,
+  pub object: Retained<FunxbrowserWebView>,
   pub handler: Box<dyn Fn(String)>,
 }
 
@@ -53,7 +53,10 @@ define_class!(
 );
 
 impl DocumentTitleChangedObserver {
-  pub fn new(webview: Retained<WryWebView>, handler: Box<dyn Fn(String)>) -> Retained<Self> {
+  pub fn new(
+    webview: Retained<FunxbrowserWebView>,
+    handler: Box<dyn Fn(String)>,
+  ) -> Retained<Self> {
     let observer = Self::alloc().set_ivars(DocumentTitleChangedObserverIvars {
       object: webview,
       handler,

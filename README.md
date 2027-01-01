@@ -1,4 +1,4 @@
-<p align="center"><img height="100" src="https://raw.githubusercontent.com/tauri-apps/wry/refs/heads/dev/.github/splash.png" alt="WRY Webview Rendering library" /></p>
+<p align="center"><img height="100" src="https://raw.githubusercontent.com/funxdata/browser/dev/funxbrowser-logo.svg" alt="Funxbrowser WebView Rendering library" /></p>
 
 [![](https://img.shields.io/crates/v/funxbrowser?style=flat-square)](https://crates.io/crates/funxbrowser) [![](https://img.shields.io/docsrs/funxbrowser?style=flat-square)](https://docs.rs/funxbrowser/)
 [![License](https://img.shields.io/badge/License-MIT%20or%20Apache%202-green.svg)](https://opencollective.com/tauri)
@@ -7,10 +7,10 @@
 [![https://good-labs.github.io/greater-good-affirmation/assets/images/badge.svg](https://good-labs.github.io/greater-good-affirmation/assets/images/badge.svg)](https://good-labs.github.io/greater-good-affirmation)
 [![support](https://img.shields.io/badge/sponsor-Open%20Collective-blue.svg)](https://opencollective.com/tauri)
 
-Wry is a cross-platform WebView rendering library.
+Funxbrowser is a cross-platform WebView rendering library.
 
 The webview requires a running event loop and a window type that implements [`HasWindowHandle`],
-or a gtk container widget (GTK 3) on Linux. On Linux wry uses Chromium Embedded Framework (CEF)
+or a gtk container widget (GTK 3) on Linux. On Linux funxbrowser uses Chromium Embedded Framework (CEF)
 and currently only supports X11. You can use a windowing library like [`tao`] or [`winit`].
 
 ### Examples
@@ -22,7 +22,7 @@ See the following example using [`winit`]:
 #[derive(Default)]
 struct App {
   window: Option<Window>,
-  webview: Option<wry::WebView>,
+  webview: Option<funxbrowser::WebView>,
 }
 
 impl ApplicationHandler for App {
@@ -69,7 +69,7 @@ macOS, Windows and Linux (X11 Only).
 #[derive(Default)]
 struct App {
   window: Option<Window>,
-  webview: Option<wry::WebView>,
+  webview: Option<funxbrowser::WebView>,
 }
 
 impl ApplicationHandler for App {
@@ -128,13 +128,13 @@ Here is the underlying web engine each platform uses, and some dependencies you 
 
 #### Linux
 
-On Linux wry uses Chromium Embedded Framework (CEF) to provide webviews. `cef-dll-sys`
+On Linux funxbrowser uses Chromium Embedded Framework (CEF) to provide webviews. `cef-dll-sys`
 downloads and builds CEF during the build (set `CEF_PATH` to use a pre-downloaded CEF
-distribution). Applications must call `wry::cef_execute_process()` at the start of `main`
+distribution). Applications must call `funxbrowser::cef_execute_process()` at the start of `main`
 and exit when it returns `Some(code)`. CEF is initialized lazily when the first webview is
-created; wry drives CEF's external message pump through a GLib timeout, so GLib/GTK based
+created; funxbrowser drives CEF's external message pump through a GLib timeout, so GLib/GTK based
 event loops (such as `tao`'s or `gtk::main_iteration_do`) work automatically. Other event
-loops must call `wry::cef_do_message_loop_work()` periodically. Only X11 window handles are
+loops must call `funxbrowser::cef_do_message_loop_work()` periodically. Only X11 window handles are
 supported for now. `build_gtk` requires GTK 3 and `gtk::init` before creating a webview.
 
 ```rust
@@ -243,44 +243,44 @@ RUSTFLAGS="-l framework=WebKit" cargo build --target=x86_64-apple-darwin --relea
 
 #### Windows
 
-WebView2 provided by Microsoft Edge Chromium is used. So wry supports Windows 7, 8, 10 and 11.
+WebView2 provided by Microsoft Edge Chromium is used. So funxbrowser supports Windows 7, 8, 10 and 11.
 
 #### Android
 
-In order for `wry` to be able to create webviews on Android, there are a few requirements that your application needs to uphold:
+In order for `funxbrowser` to be able to create webviews on Android, there are a few requirements that your application needs to uphold:
 
 1. You need to set a few environment variables that will be used to generate the necessary kotlin
-   files that you need to include in your Android application for wry to function properly.
-   - `WRY_ANDROID_PACKAGE`: which is the reversed domain name of your android project and the app name in snake_case, for example, `com.wry.example.wry_app`
-   - `WRY_ANDROID_LIBRARY`: for example, if your cargo project has a lib name `wry_app`, it will generate `libwry_app.so` so you set this env var to `wry_app`
-   - `WRY_ANDROID_KOTLIN_FILES_OUT_DIR`: for example, `path/to/app/src/main/kotlin/com/wry/example`
-2. Your main Android Activity needs to inherit `AppCompatActivity`, preferably it should use the generated `WryActivity` or inherit it.
-3. Your Rust app needs to call `wry::android_setup` function to setup the necessary logic to be able to create webviews later on.
-4. Your Rust app needs to call `wry::android_binding!` macro to setup the JNI functions that will be called by `WryActivity` and various other places.
+   files that you need to include in your Android application for funxbrowser to function properly.
+   - `FUNXBROWSER_ANDROID_PACKAGE`: which is the reversed domain name of your android project and the app name in snake_case, for example, `com.funxbrowser.example.funxbrowser_app`
+   - `FUNXBROWSER_ANDROID_LIBRARY`: for example, if your cargo project has a lib name `funxbrowser_app`, it will generate `libfunxbrowser_app.so` so you set this env var to `funxbrowser_app`
+   - `FUNXBROWSER_ANDROID_KOTLIN_FILES_OUT_DIR`: for example, `path/to/app/src/main/kotlin/com/funxbrowser/example`
+2. Your main Android Activity needs to inherit `AppCompatActivity`, preferably it should use the generated `FunxbrowserActivity` or inherit it.
+3. Your Rust app needs to call `funxbrowser::android_setup` function to setup the necessary logic to be able to create webviews later on.
+4. Your Rust app needs to call `funxbrowser::android_binding!` macro to setup the JNI functions that will be called by `FunxbrowserActivity` and various other places.
 
-It is recommended to use the [`tao`](https://docs.rs/tao/latest/tao/) crate as it provides maximum compatibility with `wry`.
+It is recommended to use the [`tao`](https://docs.rs/tao/latest/tao/) crate as it provides maximum compatibility with `funxbrowser`.
 
 ```rust
 #[cfg(target_os = "android")]
 {
   tao::android_binding!(
       com_example,
-      wry_app,
-      WryActivity,
-      wry::android_setup, // pass the wry::android_setup function to tao which will be invoked when the event loop is created
+      funxbrowser_app,
+      FunxbrowserActivity,
+      funxbrowser::android_setup, // pass the funxbrowser::android_setup function to tao which will be invoked when the event loop is created
       _start_app
   );
-  wry::android_binding!(com_example, ttt);
+  funxbrowser::android_binding!(com_example, ttt);
 }
 ```
 
 If this feels overwhelming, you can just use the preconfigured template from [`cargo-mobile2`](https://github.com/tauri-apps/cargo-mobile2).
 
-For more information, check out [MOBILE.md](https://github.com/tauri-apps/wry/blob/dev/MOBILE.md).
+For more information, check out [MOBILE.md](https://github.com/funxdata/browser/blob/dev/MOBILE.md).
 
 ### Feature flags
 
-Wry uses a set of feature flags to toggle several advanced features.
+Funxbrowser uses a set of feature flags to toggle several advanced features.
 
 - `os-webview` (default): Enables the default WebView framework on the platform. This must be enabled
   for the crate to work. On Linux this enables the Chromium Embedded Framework (CEF) backend.

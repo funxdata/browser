@@ -1,21 +1,21 @@
+use funxbrowser::{
+  Rect, WebViewBuilder,
+  dpi::{LogicalPosition, LogicalSize},
+};
 use winit::{
   application::ApplicationHandler,
   event::WindowEvent,
   event_loop::{ActiveEventLoop, EventLoop},
   window::{Window, WindowId},
 };
-use wry::{
-  Rect, WebViewBuilder,
-  dpi::{LogicalPosition, LogicalSize},
-};
 
 #[derive(Default)]
 struct State {
   window: Option<Window>,
-  webview1: Option<wry::WebView>,
-  webview2: Option<wry::WebView>,
-  webview3: Option<wry::WebView>,
-  webview4: Option<wry::WebView>,
+  webview1: Option<funxbrowser::WebView>,
+  webview2: Option<funxbrowser::WebView>,
+  webview3: Option<funxbrowser::WebView>,
+  webview4: Option<funxbrowser::WebView>,
 }
 
 impl ApplicationHandler for State {
@@ -40,7 +40,7 @@ impl ApplicationHandler for State {
         position: LogicalPosition::new(size.width / 2, 0).into(),
         size: LogicalSize::new(size.width / 2, size.height / 2).into(),
       })
-      .with_url("https://github.com/tauri-apps/wry")
+      .with_url("https://github.com/funxdata/browser")
       .build_as_child(&window)
       .unwrap();
 
@@ -138,9 +138,9 @@ impl ApplicationHandler for State {
   }
 }
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   #[cfg(any(

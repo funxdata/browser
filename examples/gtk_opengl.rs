@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
+use funxbrowser::{
+  Rect, WebViewBuilder,
+  dpi::{LogicalPosition, LogicalSize},
+};
 use tao::{
   event::{Event, WindowEvent},
   event_loop::{ControlFlow, EventLoop},
   window::WindowBuilder,
 };
-use wry::{
-  Rect, WebViewBuilder,
-  dpi::{LogicalPosition, LogicalSize},
-};
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   let event_loop = EventLoop::new();
@@ -210,7 +210,7 @@ fn main() -> wry::Result<()> {
     target_os = "android"
   )))]
   let webview = {
-    use wry::WebViewBuilderExtUnix;
+    use funxbrowser::WebViewBuilderExtUnix;
     builder.build_gtk(&fixed)?
   };
 

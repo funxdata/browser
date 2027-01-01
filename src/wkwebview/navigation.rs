@@ -12,10 +12,10 @@ use objc2_web_kit::WKWebView;
 
 use crate::PageLoadEvent;
 
-use super::class::wry_navigation_delegate::WryNavigationDelegate;
+use super::class::funxbrowser_navigation_delegate::FunxbrowserNavigationDelegate;
 
 pub(crate) fn did_commit_navigation(
-  this: &WryNavigationDelegate,
+  this: &FunxbrowserNavigationDelegate,
   webview: &WKWebView,
   _navigation: &WKNavigation,
 ) {
@@ -51,7 +51,7 @@ pub(crate) fn did_commit_navigation(
 }
 
 pub(crate) fn did_finish_navigation(
-  this: &WryNavigationDelegate,
+  this: &FunxbrowserNavigationDelegate,
   _webview: &WKWebView,
   _navigation: &WKNavigation,
 ) {
@@ -62,7 +62,7 @@ pub(crate) fn did_finish_navigation(
 
 // Navigation handler
 pub(crate) fn navigation_policy(
-  this: &WryNavigationDelegate,
+  this: &FunxbrowserNavigationDelegate,
   _webview: &WKWebView,
   action: &WKNavigationAction,
   handler: &block2::Block<dyn Fn(WKNavigationActionPolicy)>,
@@ -103,7 +103,7 @@ pub(crate) fn navigation_policy(
 
 // Navigation handler
 pub(crate) fn navigation_policy_response(
-  this: &WryNavigationDelegate,
+  this: &FunxbrowserNavigationDelegate,
   _webview: &WKWebView,
   response: &WKNavigationResponse,
   handler: &block2::Block<dyn Fn(WKNavigationResponsePolicy)>,
@@ -148,7 +148,7 @@ fn is_attachment(response: &NSURLResponse) -> bool {
 }
 
 pub(crate) fn web_content_process_did_terminate(
-  this: &WryNavigationDelegate,
+  this: &FunxbrowserNavigationDelegate,
   _webview: &WKWebView,
 ) {
   if let Some(on_web_content_process_terminate) =

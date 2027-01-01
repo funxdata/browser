@@ -25,4 +25,4 @@
 | Rust | `cargo 1.99.0`、`rustc 1.99.0`；仓库 `rust-version = "1.92"` |
 | 离线构建 | `cargo test --lib --offline` 失败：本地 registry 缓存缺少 dev-dependency `tao` |
 
-> 注意：本机 `snap` 的 Chromium 不能作为 wry 的内嵌浏览器内核使用，需要独立引入 Chromium Embedded Framework（CEF）或同类可嵌入的 Chromium 分发。
+> 注意：本机 `snap` 的 Chromium 不能作为 funxbrowser 的内嵌浏览器内核使用，需要独立引入 Chromium Embedded Framework（CEF）或同类可嵌入的 Chromium 分发。

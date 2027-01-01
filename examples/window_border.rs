@@ -3,21 +3,21 @@
 // SPDX-License-Identifier: MIT
 
 use dpi::LogicalSize;
+use funxbrowser::{WebViewBuilder, http::Request};
 use tao::{
   event::{Event, StartCause, WindowEvent},
   event_loop::{ControlFlow, EventLoopBuilder},
   window::WindowBuilder,
 };
-use wry::{WebViewBuilder, http::Request};
 
 #[derive(Debug)]
 enum UserEvent {
   TogglShadows,
 }
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
@@ -87,8 +87,8 @@ fn main() -> wry::Result<()> {
     target_os = "android"
   )))]
   let webview = {
+    use funxbrowser::WebViewBuilderExtUnix;
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox)?
   };
@@ -101,7 +101,7 @@ fn main() -> wry::Result<()> {
     *control_flow = ControlFlow::Wait;
 
     match event {
-      Event::NewEvents(StartCause::Init) => println!("Wry application started!"),
+      Event::NewEvents(StartCause::Init) => println!("Funxbrowser application started!"),
       Event::WindowEvent {
         event: WindowEvent::CloseRequested,
         ..

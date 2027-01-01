@@ -15,7 +15,7 @@ use objc2_foundation::{NSArray, NSRect, NSString, NSURL};
 
 use crate::DragDropEvent;
 
-use super::WryWebView;
+use super::FunxbrowserWebView;
 
 pub(crate) unsafe fn collect_paths(drag_info: &ProtocolObject<dyn NSDraggingInfo>) -> Vec<PathBuf> {
   unsafe {
@@ -67,7 +67,7 @@ pub(crate) unsafe fn collect_paths(drag_info: &ProtocolObject<dyn NSDraggingInfo
 }
 
 pub(crate) fn dragging_entered(
-  this: &WryWebView,
+  this: &FunxbrowserWebView,
   drag_info: &ProtocolObject<dyn NSDraggingInfo>,
 ) -> NSDragOperation {
   let paths = unsafe { collect_paths(drag_info) };
@@ -77,7 +77,7 @@ pub(crate) fn dragging_entered(
 
   let listener = &this.ivars().drag_drop_handler;
   if !listener(DragDropEvent::Enter { paths, position }) {
-    // Reject the Wry file drop (invoke the OS default behaviour)
+    // Reject the Funxbrowser file drop (invoke the OS default behaviour)
     unsafe { objc2::msg_send![super(this), draggingEntered: drag_info] }
   } else {
     NSDragOperation::Copy
@@ -85,7 +85,7 @@ pub(crate) fn dragging_entered(
 }
 
 pub(crate) fn dragging_updated(
-  this: &WryWebView,
+  this: &FunxbrowserWebView,
   drag_info: &ProtocolObject<dyn NSDraggingInfo>,
 ) -> NSDragOperation {
   let dl = drag_info.draggingLocation();
@@ -112,7 +112,7 @@ pub(crate) fn dragging_updated(
 }
 
 pub(crate) fn perform_drag_operation(
-  this: &WryWebView,
+  this: &FunxbrowserWebView,
   drag_info: &ProtocolObject<dyn NSDraggingInfo>,
 ) -> Bool {
   let paths = unsafe { collect_paths(drag_info) };
@@ -122,17 +122,20 @@ pub(crate) fn perform_drag_operation(
 
   let listener = &this.ivars().drag_drop_handler;
   if !listener(DragDropEvent::Drop { paths, position }) {
-    // Reject the Wry drop (invoke the OS default behaviour)
+    // Reject the Funxbrowser drop (invoke the OS default behaviour)
     unsafe { objc2::msg_send![super(this), performDragOperation: drag_info] }
   } else {
     Bool::YES
   }
 }
 
-pub(crate) fn dragging_exited(this: &WryWebView, drag_info: &ProtocolObject<dyn NSDraggingInfo>) {
+pub(crate) fn dragging_exited(
+  this: &FunxbrowserWebView,
+  drag_info: &ProtocolObject<dyn NSDraggingInfo>,
+) {
   let listener = &this.ivars().drag_drop_handler;
   if !listener(DragDropEvent::Leave) {
-    // Reject the Wry drop (invoke the OS default behaviour)
+    // Reject the Funxbrowser drop (invoke the OS default behaviour)
     unsafe { objc2::msg_send![super(this), draggingExited: drag_info] }
   }
 }

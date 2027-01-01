@@ -27,14 +27,20 @@ use crate::{PageLoadEvent, PermissionKind, PermissionResponse};
 #[macro_export]
 macro_rules! android_binding {
   ($domain:ident, $package:ident) => {
-    ::wry::android_binding!($domain, $package, ::wry)
+    ::funxbrowser::android_binding!($domain, $package, ::funxbrowser)
   };
-  // use imported `android_setup` just to force the import path to use `wry::{}`
+  // use imported `android_setup` just to force the import path to use `funxbrowser::{}`
   // as the macro breaks without braces
-  ($domain:ident, $package:ident, $wry:path) => {{
-    use $wry::{android_setup as _, prelude::*};
+  ($domain:ident, $package:ident, $funxbrowser:path) => {{
+    use $funxbrowser::{android_setup as _, prelude::*};
 
-    android_fn!($domain, $package, Rust, onFirstActivityCreateWry, []);
+    android_fn!(
+      $domain,
+      $package,
+      Rust,
+      onFirstActivityCreateFunxbrowser,
+      []
+    );
     android_fn!(
       $domain,
       $package,
@@ -125,7 +131,7 @@ fn handle_request(
 
   #[cfg(feature = "tracing")]
   let span =
-    tracing::info_span!(parent: None, "wry::custom_protocol::handle", uri = tracing::field::Empty)
+    tracing::info_span!(parent: None, "funxbrowser::custom_protocol::handle", uri = tracing::field::Empty)
       .entered();
 
   let mut request_builder = Request::builder();
@@ -185,7 +191,7 @@ fn handle_request(
 
   let response = {
     #[cfg(feature = "tracing")]
-    let _span = tracing::info_span!("wry::custom_protocol::call_handler").entered();
+    let _span = tracing::info_span!("funxbrowser::custom_protocol::call_handler").entered();
     handler(
       webview_id,
       final_request,
@@ -273,7 +279,7 @@ fn handle_request(
 }
 
 #[allow(non_snake_case)]
-pub unsafe fn onFirstActivityCreateWry(env: JNIEnv, _: JClass) {
+pub unsafe fn onFirstActivityCreateFunxbrowser(env: JNIEnv, _: JClass) {
   unsafe {
     let mut main_pipe = MainPipe { env };
 
@@ -413,7 +419,7 @@ pub unsafe fn ipc(mut env: JNIEnv, _: JClass, webview_id: JString, url: JString,
   ) {
     (Ok(url), Ok(body), Ok(webview_id)) => {
       #[cfg(feature = "tracing")]
-      let _span = tracing::info_span!(parent: None, "wry::ipc::handle").entered();
+      let _span = tracing::info_span!(parent: None, "funxbrowser::ipc::handle").entered();
 
       let url = url.to_string_lossy().to_string();
       let body = body.to_string_lossy().to_string();

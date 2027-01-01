@@ -18,18 +18,18 @@ object Rust {
 
     // Tao bindings
     @JvmStatic external fun onFirstActivityCreate()
-    @JvmStatic external fun onCreate(activity: WryActivity)
-    @JvmStatic external fun onStart(activity: WryActivity)
-    @JvmStatic external fun onResume(activity: WryActivity)
-    @JvmStatic external fun onPause(activity: WryActivity)
-    @JvmStatic external fun onStop(activity: WryActivity)
-    @JvmStatic external fun onDestroy(activity: WryActivity)
-    @JvmStatic external fun onWindowFocusChanged(activity: WryActivity, focus: Boolean)
+    @JvmStatic external fun onCreate(activity: FunxbrowserActivity)
+    @JvmStatic external fun onStart(activity: FunxbrowserActivity)
+    @JvmStatic external fun onResume(activity: FunxbrowserActivity)
+    @JvmStatic external fun onPause(activity: FunxbrowserActivity)
+    @JvmStatic external fun onStop(activity: FunxbrowserActivity)
+    @JvmStatic external fun onDestroy(activity: FunxbrowserActivity)
+    @JvmStatic external fun onWindowFocusChanged(activity: FunxbrowserActivity, focus: Boolean)
     @JvmStatic external fun onLowMemory()
     @JvmStatic external fun onNewIntent(intent: Intent)
 
-    @JvmStatic external fun onFirstActivityCreateWry()
-    @JvmStatic external fun onWebviewDestroy(activity: WryActivity, webviewId: String)
+    @JvmStatic external fun onFirstActivityCreateFunxbrowser()
+    @JvmStatic external fun onWebviewDestroy(activity: FunxbrowserActivity, webviewId: String)
 
     @JvmStatic external fun ipc(webviewId: String, url: String, message: String)
 

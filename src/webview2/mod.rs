@@ -45,7 +45,7 @@ const PARENT_SUBCLASS_ID: u32 = WM_USER + 0x64;
 const PARENT_DESTROY_MESSAGE: u32 = WM_USER + 0x65;
 const MAIN_THREAD_DISPATCHER_SUBCLASS_ID: u32 = WM_USER + 0x66;
 static EXEC_MSG_ID: LazyLock<u32> =
-  LazyLock::new(|| unsafe { RegisterWindowMessageA(s!("Wry::ExecMsg")) });
+  LazyLock::new(|| unsafe { RegisterWindowMessageA(s!("Funxbrowser::ExecMsg")) });
 
 impl From<webview2_com::Error> for Error {
   fn from(err: webview2_com::Error) -> Self {
@@ -225,7 +225,7 @@ impl InnerWebView {
       }
     }
 
-    let class_name = w!("WRY_WEBVIEW");
+    let class_name = w!("FUNXBROWSER_WEBVIEW");
 
     let hinstance = util::get_instance_handle();
 
@@ -1025,7 +1025,7 @@ impl InnerWebView {
           };
 
           #[cfg(feature = "tracing")]
-          let _span = tracing::info_span!(parent: None, "wry::ipc::handle").entered();
+          let _span = tracing::info_span!(parent: None, "funxbrowser::ipc::handle").entered();
 
           match Request::builder().uri(url).body(js) {
             Ok(request) => ipc_handler(request),
@@ -1092,7 +1092,7 @@ impl InnerWebView {
         };
 
         #[cfg(feature = "tracing")]
-        let span = tracing::info_span!(parent: None, "wry::custom_protocol::handle", uri = tracing::field::Empty)
+        let span = tracing::info_span!(parent: None, "funxbrowser::custom_protocol::handle", uri = tracing::field::Empty)
           .entered();
 
         // Request uri
@@ -1150,7 +1150,7 @@ impl InnerWebView {
           });
 
           #[cfg(feature = "tracing")]
-          let _span = tracing::info_span!("wry::custom_protocol::call_handler").entered();
+          let _span = tracing::info_span!("funxbrowser::custom_protocol::call_handler").entered();
           custom_protocol_handler(
             &webview_id,
             request,
@@ -1484,7 +1484,7 @@ impl InnerWebView {
   ) -> windows::core::Result<()> {
     unsafe {
       #[cfg(feature = "tracing")]
-      let span = tracing::debug_span!("wry::eval").entered();
+      let span = tracing::debug_span!("funxbrowser::eval").entered();
       let js = HSTRING::from(js);
 
       if let Ok(webview_21) = webview.cast::<ICoreWebView2_21>() {

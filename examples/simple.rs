@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
+use funxbrowser::WebViewBuilder;
 use tao::{
   event::{Event, WindowEvent},
   event_loop::{ControlFlow, EventLoop},
   window::WindowBuilder,
 };
-use wry::WebViewBuilder;
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   let event_loop = EventLoop::new();
@@ -21,19 +21,19 @@ fn main() -> wry::Result<()> {
     .with_url("http://tauri.app")
     .with_new_window_req_handler(|url, features| {
       println!("new window req: {url} {features:?}");
-      wry::NewWindowResponse::Allow
+      funxbrowser::NewWindowResponse::Allow
     });
 
   let builder = builder.with_drag_drop_handler(|e| {
     match e {
-      wry::DragDropEvent::Enter { paths, position } => {
+      funxbrowser::DragDropEvent::Enter { paths, position } => {
         println!("DragEnter: {position:?} {paths:?} ")
       }
-      wry::DragDropEvent::Over { position } => println!("DragOver: {position:?} "),
-      wry::DragDropEvent::Drop { paths, position } => {
+      funxbrowser::DragDropEvent::Over { position } => println!("DragOver: {position:?} "),
+      funxbrowser::DragDropEvent::Drop { paths, position } => {
         println!("DragDrop: {position:?} {paths:?} ")
       }
-      wry::DragDropEvent::Leave => println!("DragLeave"),
+      funxbrowser::DragDropEvent::Leave => println!("DragLeave"),
       _ => {}
     }
 
@@ -54,8 +54,8 @@ fn main() -> wry::Result<()> {
     target_os = "android"
   )))]
   let _webview = {
+    use funxbrowser::WebViewBuilderExtUnix;
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox)?
   };

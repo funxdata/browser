@@ -5,7 +5,7 @@
 //! CEF application, browser process and render process glue.
 //!
 //! The Linux port uses CEF's multi-process model. The browser process hosts the
-//! [`WryApp`], while the render processes use [`WryRenderProcessHandler`] to
+//! [`FunxbrowserApp`], while the render processes use [`FunxbrowserRenderProcessHandler`] to
 //! expose `window.ipc.postMessage` and to evaluate scripts with a result.
 
 use std::{cell::RefCell, collections::HashMap, path::PathBuf, sync::Mutex};
@@ -14,14 +14,14 @@ use cef::*;
 
 use crate::ProxyConfig;
 
-pub(crate) const IPC_MESSAGE: &str = "wry_ipc";
-pub(crate) const EVAL_MESSAGE: &str = "wry_eval";
-pub(crate) const EVAL_RESULT_MESSAGE: &str = "wry_eval_result";
+pub(crate) const IPC_MESSAGE: &str = "funxbrowser_ipc";
+pub(crate) const EVAL_MESSAGE: &str = "funxbrowser_eval";
+pub(crate) const EVAL_RESULT_MESSAGE: &str = "funxbrowser_eval_result";
 
 const IPC_DEFINE_SCRIPT: &str = r#"
 (function () {
-  if (!window.__wry_ipc) { return; }
-  var post = function (s) { window.__wry_ipc.postMessage(String(s)); };
+  if (!window.__funxbrowser_ipc) { return; }
+  var post = function (s) { window.__funxbrowser_ipc.postMessage(String(s)); };
   Object.defineProperty(window, 'ipc', {
     value: Object.freeze({ postMessage: post }),
     configurable: false,
@@ -49,7 +49,7 @@ pub(crate) fn command_line_options() -> Option<CommandLineOptions> {
 }
 
 cef::wrap_browser_process_handler! {
-  pub(crate) struct WryBrowserProcessHandler {}
+  pub(crate) struct FunxbrowserBrowserProcessHandler {}
   impl BrowserProcessHandler {}
 }
 
@@ -86,9 +86,9 @@ fn js_string_literal(input: &str) -> String {
   out
 }
 
-// V8 handler exposed to the page as `window.__wry_ipc.postMessage`.
+// V8 handler exposed to the page as `window.__funxbrowser_ipc.postMessage`.
 cef::wrap_v8_handler! {
-  struct WryIpcV8Handler {
+  struct FunxbrowserIpcV8Handler {
     frame: Frame,
   }
   impl V8Handler {
@@ -125,7 +125,7 @@ cef::wrap_v8_handler! {
 }
 
 cef::wrap_render_process_handler! {
-  pub(crate) struct WryRenderProcessHandler {}
+  pub(crate) struct FunxbrowserRenderProcessHandler {}
   impl RenderProcessHandler {
     fn on_browser_created(
       &self,
@@ -186,7 +186,7 @@ cef::wrap_render_process_handler! {
       let entered = context.enter() != 0;
 
       if state.ipc_enabled {
-        let mut handler = WryIpcV8Handler::new(frame_obj.clone());
+        let mut handler = FunxbrowserIpcV8Handler::new(frame_obj.clone());
         let function = v8_value_create_function(
           Some(&CefString::from("postMessage")),
           Some(&mut handler),
@@ -200,7 +200,7 @@ cef::wrap_render_process_handler! {
           );
           if let Some(global) = context.global() {
             global.set_value_bykey(
-              Some(&CefString::from("__wry_ipc")),
+              Some(&CefString::from("__funxbrowser_ipc")),
               Some(&mut object),
               V8Propertyattribute::default(),
             );
@@ -308,7 +308,7 @@ cef::wrap_render_process_handler! {
 }
 
 cef::wrap_app! {
-  pub(crate) struct WryApp {}
+  pub(crate) struct FunxbrowserApp {}
   impl App {
     fn on_before_command_line_processing(
       &self,
@@ -334,8 +334,8 @@ cef::wrap_app! {
 
       // Software compositing is the most portable default (GPU acceleration
       // frequently fails on headless servers, VMs and some drivers). Set
-      // WRY_CEF_ENABLE_GPU=1 to keep the GPU process enabled.
-      if std::env::var("WRY_CEF_ENABLE_GPU").as_deref() != Ok("1") {
+      // FUNXBROWSER_CEF_ENABLE_GPU=1 to keep the GPU process enabled.
+      if std::env::var("FUNXBROWSER_CEF_ENABLE_GPU").as_deref() != Ok("1") {
         command_line.append_switch(Some(&CefString::from("disable-gpu")));
       }
 
@@ -363,11 +363,11 @@ cef::wrap_app! {
     }
 
     fn browser_process_handler(&self) -> Option<BrowserProcessHandler> {
-      Some(WryBrowserProcessHandler::new())
+      Some(FunxbrowserBrowserProcessHandler::new())
     }
 
     fn render_process_handler(&self) -> Option<RenderProcessHandler> {
-      Some(WryRenderProcessHandler::new())
+      Some(FunxbrowserRenderProcessHandler::new())
     }
   }
 }

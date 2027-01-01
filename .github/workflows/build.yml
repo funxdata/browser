@@ -56,7 +56,7 @@ jobs:
         with:
           save-if: ${{ matrix.features.key == 'all' }}
 
-      - name: build wry
+      - name: build funxbrowser
         run: cargo build --target ${{ matrix.platform.target }} ${{ matrix.features.args }}
 
       - name: build tests and examples
@@ -100,7 +100,7 @@ jobs:
         run: |
           set -ex
 
-          md="$(cargo metadata --format-version=1 | jq '.packages[] | select(.name=="wry") | .metadata.docs.rs')"
+          md="$(cargo metadata --format-version=1 | jq '.packages[] | select(.name=="funxbrowser") | .metadata.docs.rs')"
 
           export RUSTDOCFLAGS="$(echo "$md" | jq -r '.["rustdoc-args"] | join(" ")')"
           export RUSTFLAGS="$(echo "$md" | jq -r '.["rustc-args"] | join(" ")')"
@@ -114,5 +114,5 @@ jobs:
           for target in $(echo "$md" | jq -r '.targets | join(" ")')
           do
             rustup target add "$target"
-            cargo doc -p wry "$no_default_features" "--features=$features" "--target=$target"
+            cargo doc -p funxbrowser "$no_default_features" "--features=$features" "--target=$target"
           done

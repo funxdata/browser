@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
+use funxbrowser::{WebViewBuilder, http::Request};
 use tao::{
   dpi::PhysicalSize,
   event::{Event, StartCause, WindowEvent},
   event_loop::{ControlFlow, EventLoopBuilder},
   window::{CursorIcon, ResizeDirection, Window, WindowBuilder},
 };
-use wry::{WebViewBuilder, http::Request};
 
 #[derive(Debug)]
 enum HitTestResult {
@@ -104,9 +104,9 @@ enum UserEvent {
   MouseMove(i32, i32),
 }
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
@@ -130,7 +130,7 @@ fn main() -> wry::Result<()> {
               box-sizing: border-box;
           }
 
-          *[data-wry-darg-region] {
+          *[data-funxbrowser-darg-region] {
             app-region: drag; /* Supported on Windows only, on WebView2 123+ and makes dragging with touch work */
           }
 
@@ -176,7 +176,7 @@ fn main() -> wry::Result<()> {
 
   <body>
       <div class="titlebar">
-          <div data-wry-darg-region>Custom Titlebar</div>
+          <div data-funxbrowser-darg-region>Custom Titlebar</div>
           <div>
               <div class="titlebar-button" onclick="window.ipc.postMessage('minimize')">
                   <img src="https://api.iconify.design/codicon:chrome-minimize.svg" />
@@ -190,12 +190,12 @@ fn main() -> wry::Result<()> {
           </div>
       </div>
       <main>
-          <h4> WRYYYYYYYYYYYYYYYYYYYYYY! </h4>
+          <h4> FUNXBROWSERYYYYYYYYYYYYYYYYYYYYY! </h4>
       </main>
       <script>
           document.addEventListener('mousemove', (e) => window.ipc.postMessage(`mousemove:${e.clientX},${e.clientY}`))
           document.addEventListener('mousedown', (e) => {
-              if (e.target.hasAttribute('data-wry-darg-region') && e.button === 0) {
+              if (e.target.hasAttribute('data-funxbrowser-darg-region') && e.button === 0) {
                   e.detail === 2
                       ? window.ipc.postMessage('maximize')
                       : window.ipc.postMessage('drag_window');
@@ -204,7 +204,7 @@ fn main() -> wry::Result<()> {
               }
           })
           document.addEventListener('touchstart', (e) => {
-              if (e.target.hasAttribute('data-wry-darg-region')) {
+              if (e.target.hasAttribute('data-funxbrowser-darg-region')) {
                   window.ipc.postMessage('drag_window');
               }
           })
@@ -264,8 +264,8 @@ fn main() -> wry::Result<()> {
     target_os = "android"
   )))]
   let webview = {
+    use funxbrowser::WebViewBuilderExtUnix;
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox)?
   };
@@ -276,7 +276,7 @@ fn main() -> wry::Result<()> {
     *control_flow = ControlFlow::Wait;
 
     match event {
-      Event::NewEvents(StartCause::Init) => println!("Wry application started!"),
+      Event::NewEvents(StartCause::Init) => println!("Funxbrowser application started!"),
       Event::WindowEvent {
         event: WindowEvent::CloseRequested,
         ..

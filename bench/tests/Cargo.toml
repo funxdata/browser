@@ -3,7 +3,7 @@ workspace = {}
 [package]
 name = "hello_world"
 version = "0.1.0"
-description = "A very simple WRY Appplication"
+description = "A very simple FUNXBROWSER Appplication"
 edition = "2018"
 
 [dependencies]

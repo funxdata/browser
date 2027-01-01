@@ -1,4 +1,4 @@
-# Mobile Setup for Wry
+# Mobile Setup for Funxbrowser
 
 We use [cargo-mobile2](https://github.com/tauri-apps/cargo-mobile2) to create a mobile project for both Xcode and Android studio.
 
@@ -227,7 +227,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-andro
 
 ## Getting Started
 
-Now lets bootstrap a project to develop a tauri or wry project for mobile.
+Now lets bootstrap a project to develop a tauri or funxbrowser project for mobile.
 
 - Install [cargo-mobile2](https://github.com/tauri-apps/cargo-mobile2) CLI by running:
   ```bash
@@ -246,7 +246,7 @@ Now lets bootstrap a project to develop a tauri or wry project for mobile.
   #   [1] bevy-demo
   #   [2] wgpu
   #   [3] winit
-  #   [4] wry
+  #   [4] funxbrowser
   #   Enter an index for a template pack above.
   # Template pack (0): 4
   ```

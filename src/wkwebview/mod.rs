@@ -16,17 +16,17 @@ mod util;
 mod ios;
 
 mod class;
-pub use class::wry_web_view::WryWebView;
+pub use class::funxbrowser_web_view::FunxbrowserWebView;
 #[cfg(target_os = "macos")]
-use class::wry_web_view_parent::WryWebViewParent;
+use class::funxbrowser_web_view_parent::FunxbrowserWebViewParent;
 use class::{
   document_title_changed_observer::*,
+  funxbrowser_download_delegate::FunxbrowserDownloadDelegate,
+  funxbrowser_navigation_delegate::FunxbrowserNavigationDelegate,
+  funxbrowser_web_view::FunxbrowserWebViewIvars,
+  funxbrowser_web_view_delegate::{FunxbrowserWebViewDelegate, IPC_MESSAGE_HANDLER_NAME},
+  funxbrowser_web_view_ui_delegate::FunxbrowserWebViewUIDelegate,
   url_scheme_handler,
-  wry_download_delegate::WryDownloadDelegate,
-  wry_navigation_delegate::WryNavigationDelegate,
-  wry_web_view::WryWebViewIvars,
-  wry_web_view_delegate::{IPC_MESSAGE_HANDLER_NAME, WryWebViewDelegate},
-  wry_web_view_ui_delegate::WryWebViewUIDelegate,
 };
 
 use dpi::{LogicalPosition, LogicalSize};
@@ -119,7 +119,7 @@ thread_local! {
   /// scripts and `ipc` handler: the opener's already serve the controller, and removing the
   /// handler on drop would remove the opener's.
   ///
-  /// The entry also records whether Wry installed the `ipc` handler on the controller, so the
+  /// The entry also records whether Funxbrowser installed the `ipc` handler on the controller, so the
   /// last webview removes it even when the webview that installed it is already gone.
   static CONTROLLER_REF_COUNT: RefCell<HashMap<usize, ControllerUsers>> = RefCell::new(HashMap::new());
 }
@@ -140,7 +140,7 @@ fn retain_controller(controller: &WKUserContentController) -> bool {
   })
 }
 
-/// Records that Wry installed the `ipc` handler on `controller`.
+/// Records that Funxbrowser installed the `ipc` handler on `controller`.
 fn mark_ipc_handler_installed(controller: &WKUserContentController) {
   CONTROLLER_REF_COUNT.with(|counts| {
     if let Some(users) = counts
@@ -153,7 +153,7 @@ fn mark_ipc_handler_installed(controller: &WKUserContentController) {
 }
 
 /// Decrements `controller`'s reference count, returning whether this was the last webview using
-/// it and Wry's `ipc` handler has to be removed from it.
+/// it and Funxbrowser's `ipc` handler has to be removed from it.
 fn release_controller(controller: &WKUserContentController) -> bool {
   CONTROLLER_REF_COUNT.with(|counts| {
     let mut counts = counts.borrow_mut();
@@ -197,7 +197,7 @@ pub struct PrintOptions {
 pub(crate) struct InnerWebView {
   id: String,
   mtm: MainThreadMarker,
-  pub webview: Retained<WryWebView>,
+  pub webview: Retained<FunxbrowserWebView>,
   pub manager: Retained<WKUserContentController>,
   data_store: Retained<WKWebsiteDataStore>,
   ns_view: Retained<NSView>,
@@ -206,22 +206,22 @@ pub(crate) struct InnerWebView {
   pending_scripts: Arc<Mutex<Option<Vec<String>>>>,
   // Note that if following functions signatures are changed in the future,
   // all functions pointer declarations in objc callbacks below all need to get updated.
-  ipc_handler_delegate: Option<Retained<WryWebViewDelegate>>,
+  ipc_handler_delegate: Option<Retained<FunxbrowserWebViewDelegate>>,
   #[allow(dead_code)]
   // We need this the keep the reference count
   document_title_changed_observer: Option<Retained<DocumentTitleChangedObserver>>,
   #[allow(dead_code)]
   // We need this the keep the reference count
-  navigation_policy_delegate: Retained<WryNavigationDelegate>,
+  navigation_policy_delegate: Retained<FunxbrowserNavigationDelegate>,
   #[allow(dead_code)]
   // We need this the keep the reference count
-  download_delegate: Option<Retained<WryDownloadDelegate>>,
+  download_delegate: Option<Retained<FunxbrowserDownloadDelegate>>,
   #[allow(dead_code)]
   // We need this the keep the reference count
-  ui_delegate: Retained<WryWebViewUIDelegate>,
+  ui_delegate: Retained<FunxbrowserWebViewUIDelegate>,
   #[cfg(target_os = "macos")]
   // We need this to update the traffic light inset
-  parent_view: Option<Retained<WryWebViewParent>>,
+  parent_view: Option<Retained<FunxbrowserWebViewParent>>,
 }
 
 impl InnerWebView {
@@ -363,7 +363,7 @@ impl InnerWebView {
 
       // WebView and manager
       let manager = config.userContentController();
-      let webview = WryWebView::alloc(mtm).set_ivars(WryWebViewIvars {
+      let webview = FunxbrowserWebView::alloc(mtm).set_ivars(FunxbrowserWebViewIvars {
         is_child,
         #[cfg(target_os = "macos")]
         drag_drop_handler: match attributes.drag_drop_handler {
@@ -492,7 +492,7 @@ impl InnerWebView {
           },
           size: CGSize::new(w as f64, h as f64),
         };
-        let webview: Retained<WryWebView> =
+        let webview: Retained<FunxbrowserWebView> =
           objc2::msg_send![super(webview), initWithFrame: frame, configuration: &**config];
 
         // Set the under-page background color for overscroll areas (public API, macOS 12+).
@@ -517,7 +517,7 @@ impl InnerWebView {
       #[cfg(target_os = "ios")]
       let webview = {
         let frame = ns_view.frame();
-        let webview: Retained<WryWebView> =
+        let webview: Retained<FunxbrowserWebView> =
           objc2::msg_send![super(webview), initWithFrame: frame, configuration: &**config];
         // Without a background color the webview stays opaque and white, flashing before the
         // page paints, so fall back to the system background to follow the current appearance.
@@ -632,7 +632,7 @@ impl InnerWebView {
       let ipc_handler_delegate = if shares_controller {
         None
       } else if let Some(ipc_handler) = attributes.ipc_handler {
-        let delegate = WryWebViewDelegate::new(manager.clone(), ipc_handler, mtm);
+        let delegate = FunxbrowserWebViewDelegate::new(manager.clone(), ipc_handler, mtm);
         mark_ipc_handler_installed(&manager);
         Some(delegate)
       } else {
@@ -654,7 +654,7 @@ impl InnerWebView {
       let download_delegate = if attributes.download_started_handler.is_some()
         || attributes.download_completed_handler.is_some()
       {
-        let delegate = WryDownloadDelegate::new(
+        let delegate = FunxbrowserDownloadDelegate::new(
           attributes.download_started_handler,
           attributes.download_completed_handler,
           mtm,
@@ -664,7 +664,7 @@ impl InnerWebView {
         None
       };
 
-      let navigation_policy_delegate = WryNavigationDelegate::new(
+      let navigation_policy_delegate = FunxbrowserNavigationDelegate::new(
         webview.clone(),
         pending_scripts.clone(),
         has_download_handler,
@@ -678,7 +678,7 @@ impl InnerWebView {
       let proto_navigation_policy_delegate = ProtocolObject::from_ref(&*navigation_policy_delegate);
       webview.setNavigationDelegate(Some(proto_navigation_policy_delegate));
 
-      let ui_delegate: Retained<WryWebViewUIDelegate> = WryWebViewUIDelegate::new(
+      let ui_delegate: Retained<FunxbrowserWebViewUIDelegate> = FunxbrowserWebViewUIDelegate::new(
         mtm,
         attributes.new_window_req_handler,
         attributes.permission_handler,
@@ -755,7 +755,7 @@ impl InnerWebView {
           // inject the webview into the window
           let ns_window = ns_view.window().unwrap();
 
-          let parent_view = WryWebViewParent::new(mtm);
+          let parent_view = FunxbrowserWebViewParent::new(mtm);
 
           if let Some(position) = pl_attrs.traffic_light_inset {
             parent_view.set_traffic_light_inset(&ns_window, position);
@@ -815,7 +815,7 @@ impl InnerWebView {
       // Safety: objc runtime calls are unsafe
       unsafe {
         #[cfg(feature = "tracing")]
-        let span = Mutex::new(Some(tracing::debug_span!("wry::eval").entered()));
+        let span = Mutex::new(Some(tracing::debug_span!("funxbrowser::eval").entered()));
 
         // we need to check if the callback exists outside the handler otherwise it's a segfault
         if let Some(callback) = callback {
@@ -1300,7 +1300,7 @@ impl InnerWebView {
 
     unsafe {
       NSHTTPCookie::cookieWithProperties(&properties)
-        .expect("failed to create wkwebview cookie, report this as bug to `wry`")
+        .expect("failed to create wkwebview cookie, report this as bug to `funxbrowser`")
     }
   }
 
@@ -1555,8 +1555,8 @@ impl Drop for InnerWebView {
   }
 }
 
-/// Converts from wry screen-coordinates to macOS screen-coordinates.
-/// wry: top-left is (0, 0) and y increasing downwards
+/// Converts from funxbrowser screen-coordinates to macOS screen-coordinates.
+/// funxbrowser: top-left is (0, 0) and y increasing downwards
 /// macOS:
 ///   Default coordinate system: a bottom-left is (0, 0) and y increasing upwards.
 ///   Flipped coordinate system: a top-left is (0, 0) and y increasing downwards.

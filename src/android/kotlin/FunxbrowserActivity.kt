@@ -18,21 +18,21 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 
-private const val ACTIVITY_ID_KEY = "__wryActivityId"
+private const val ACTIVITY_ID_KEY = "__funxbrowserActivityId"
 
 private fun Bundle?.activityId(): Int? =
     this?.takeIf { it.containsKey(ACTIVITY_ID_KEY) }?.getInt(ACTIVITY_ID_KEY)
 
-object WryLifecycleObserver : DefaultLifecycleObserver {
+object FunxbrowserLifecycleObserver : DefaultLifecycleObserver {
     // This only runs once: https://developer.android.com/reference/androidx/lifecycle/ProcessLifecycleOwner
     override fun onCreate(owner: LifecycleOwner) {
         super.onCreate(owner)
         Rust.onFirstActivityCreate()
-        Rust.onFirstActivityCreateWry()
+        Rust.onFirstActivityCreateFunxbrowser()
     }
 }
 
-abstract class WryActivity : AppCompatActivity() {
+abstract class FunxbrowserActivity : AppCompatActivity() {
     private lateinit var mWebView: RustWebView
     private lateinit var permissionLauncher: ActivityResultLauncher<Array<String>>
     private lateinit var activityLauncher: ActivityResultLauncher<Intent>
@@ -63,12 +63,12 @@ abstract class WryActivity : AppCompatActivity() {
         if (handleBackNavigation) {
             val callback = object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (this@WryActivity::mWebView.isInitialized) {
-                        if (this@WryActivity.mWebView.canGoBack()) {
-                            this@WryActivity.mWebView.goBack()
+                    if (this@FunxbrowserActivity::mWebView.isInitialized) {
+                        if (this@FunxbrowserActivity.mWebView.canGoBack()) {
+                            this@FunxbrowserActivity.mWebView.goBack()
                         } else {
                             this.isEnabled = false
-                            this@WryActivity.onBackPressed()
+                            this@FunxbrowserActivity.onBackPressed()
                             this.isEnabled = true
                         }
                     }
@@ -132,7 +132,7 @@ abstract class WryActivity : AppCompatActivity() {
         }
 
         Rust.onCreate(this)
-        ProcessLifecycleOwner.get().lifecycle.addObserver(WryLifecycleObserver)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(FunxbrowserLifecycleObserver)
     }
 
     override fun onStart() {

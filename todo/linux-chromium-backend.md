@@ -18,16 +18,16 @@
 - `drag_drop_handler` 在 Linux CEF 后端被忽略（尚未实现）。
 - `set_background_color` 运行时修改不支持（仅创建时 `with_background_color`/`with_transparent` 生效）。
 - `NewWindowResponse::Create` 不支持（按 `Deny` 处理）；`with_related_view` 为空操作；`with_extensions_path` 仅对首个初始化 CEF 的 webview 生效。
-- 默认禁用 GPU（`--disable-gpu`，可用 `WRY_CEF_ENABLE_GPU=1` 开启）；默认关闭 CEF sandbox（`no_sandbox=1`，可设置 `WRY_CEF_NO_SANDBOX=0` 在 CEF 启用 sandbox 构建时打开）。
+- 默认禁用 GPU（`--disable-gpu`，可用 `FUNXBROWSER_CEF_ENABLE_GPU=1` 开启）；默认关闭 CEF sandbox（`no_sandbox=1`，可设置 `FUNXBROWSER_CEF_NO_SANDBOX=0` 在 CEF 启用 sandbox 构建时打开）。
 - `WebContext::set_allows_automation` 对 CEF 为空操作；`with_user_agent` 通过请求头覆盖实现，非浏览器级 UA。
 
 ---
 
 ## 1. 背景与目标
 
-wry 在 Linux 上的唯一后端是 WebKitGTK（`src/webkitgtk/`），强依赖 `webkit2gtk` / `gtk` / `soup3` / `javascriptcore-rs` / `gdkx11` / `x11-dl` 等。当前仓库在 Linux 上要跑起来，系统必须安装 `libwebkit2gtk-4.1-dev`（见 `README.md` 的 Linux Dependencies 与 `.github/workflows/build.yml`）。这带来几个长期问题：
+funxbrowser 在 Linux 上的唯一后端是 WebKitGTK（`src/webkitgtk/`），强依赖 `webkit2gtk` / `gtk` / `soup3` / `javascriptcore-rs` / `gdkx11` / `x11-dl` 等。当前仓库在 Linux 上要跑起来，系统必须安装 `libwebkit2gtk-4.1-dev`（见 `README.md` 的 Linux Dependencies 与 `.github/workflows/build.yml`）。这带来几个长期问题：
 
-1. **系统依赖重且版本碎片化**：不同发行版的 WebKitGTK 版本差异大，wry 中大量 `#[cfg(feature = "v2_42")]` / WebKit API 版本判断（例如 `src/webkitgtk/mod.rs:604`、`source` 注释中的 v2_40 要求）持续累积。
+1. **系统依赖重且版本碎片化**：不同发行版的 WebKitGTK 版本差异大，funxbrowser 中大量 `#[cfg(feature = "v2_42")]` / WebKit API 版本判断（例如 `src/webkitgtk/mod.rs:604`、`source` 注释中的 v2_40 要求）持续累积。
 2. **渲染行为与其它平台不一致**：Windows 的 WebView2 基于 Chromium；macOS/iOS 是 WKWebView；Linux 是 WebKitGTK。同一份前端代码在三端的差异（自定义协议 Origin、CSP、初始化脚本注入时机、媒体、权限等）需要逐平台适配。
 3. **发行与安装体验**：Linux 桌面/嵌入式场景下 GTK/WebKitGTK 的安装与 ABI 绑定是常见阻塞；如果能自带 Chromium 运行时，可以显著降低宿主环境要求。
 4. **本机诉求**：本机（Ubuntu 24.04 / X11）已装有 WebKitGTK，但需求明确要求：**Linux 上移除 WebKitGTK，改用 Chromium 核心**。
@@ -111,7 +111,7 @@ wry 在 Linux 上的唯一后端是 WebKitGTK（`src/webkitgtk/`），强依赖 
 - [ ] 下载并验证 CEF 二进制可分发给本机：
   - 目标：`x86_64` Linux，CEF 标准发行包（含 `Debug`/`Release` 策略、沙箱文件）。
   - 验证 `libcef.so` 可被 `dlopen`，且与当前 glibc 兼容。
-- [ ] 编写最小 CEF 探针（独立于 wry 的小程序或临时示例），在 X11 下：
+- [ ] 编写最小 CEF 探针（独立于 funxbrowser 的小程序或临时示例），在 X11 下：
   - 初始化 CEF（单进程/多进程两种模式）；
   - 创建 browser 并嵌入到指定 X11 子窗口；
   - 加载 `https://example.com` 与 `data:`/本地 HTML；
@@ -134,7 +134,7 @@ wry 在 Linux 上的唯一后端是 WebKitGTK（`src/webkitgtk/`），强依赖 
   - `InnerWebView::new`、`new_as_child`、`new_gtk`（或替代 API）、`platform_webview_version`。
 - [ ] 设计 CEF 应用初始化/消息循环集成：
   - `CefInitialize` 必须在主线程调用一次；`CefDoMessageLoopWork` / `CefRunMessageLoop` 与 tao/winit 事件循环的配合方式；
-  - 子进程入口：`CefExecuteProcess` 必须在 `main`/应用启动早期执行（wry 作为库没有 `main`，需要提供公开初始化函数或宏，文档与 `examples`/Tauri 集成方式同步）。
+  - 子进程入口：`CefExecuteProcess` 必须在 `main`/应用启动早期执行（funxbrowser 作为库没有 `main`，需要提供公开初始化函数或宏，文档与 `examples`/Tauri 集成方式同步）。
   - 多 webview、多窗口下的 `CefBrowserHost` 创建/关闭、`CefShutdown` 的时机（进程退出前，需保证所有 browser 已销毁）。
 - [ ] `WebContext`：Linux 的 Chromium 实现（`CefRequestContext`、缓存目录/`data_directory`、`incognito` → OTR context、persist session cookies 等）。判断 `WebContextImpl` 是否需要从 `src/web_context.rs` 改为 trait/条件编译。
 
@@ -178,13 +178,13 @@ wry 在 Linux 上的唯一后端是 WebKitGTK（`src/webkitgtk/`），强依赖 
 - [ ] Wayland 原生支持（CEF Ozone/Wayland）：验证 `RawWindowHandle::Wayland`、嵌入方式与窗口同步。
 - [ ] GPU / 透明 / 离屏（OSR）方案、性能基准（`bench/`）。
 - [ ] 兼容 `tao` 与 `winit` 的事件循环文档与示例。
-- [ ] 兼容 Tauri 上层（`tauri-runtime-wry`）对 `WebViewBuilderExtUnix` / `WebViewExtUnix` 等 Linux 专属 API 的调用点（本仓库外，但会影响 API 设计）。
+- [ ] 兼容 Tauri 上层（`tauri-runtime-funxbrowser`）对 `WebViewBuilderExtUnix` / `WebViewExtUnix` 等 Linux 专属 API 的调用点（本仓库外，但会影响 API 设计）。
 
 ---
 
 ## 5. 验收标准（完成定义）
 
-1. 在 Linux（本机 Ubuntu 24.04 / X11）上，使用默认 feature 编译 wry 时，`Cargo.toml` 不再需要 `webkit2gtk`、`webkit2gtk-sys`、`gtk`、`soup3`、`javascriptcore-rs`、`gdkx11`、`x11-dl`（或这些依赖仅在可选 WebKitGTK feature 下）。
+1. 在 Linux（本机 Ubuntu 24.04 / X11）上，使用默认 feature 编译 funxbrowser 时，`Cargo.toml` 不再需要 `webkit2gtk`、`webkit2gtk-sys`、`gtk`、`soup3`、`javascriptcore-rs`、`gdkx11`、`x11-dl`（或这些依赖仅在可选 WebKitGTK feature 下）。
 2. `cargo build` 产出的示例能在本机启动 Chromium 内核窗口并加载页面；不安装 `libwebkit2gtk-4.1-dev` 也能构建与运行。
 3. 公开 API 保持兼容（除明确需要在 Linux 调整的 `WebViewExtUnix`/`NewWindowResponse::Create`/`PlatformSpecificWebViewAttributes` 类型外，其余 `WebViewBuilder`/`WebView` 方法行为一致），Android/Windows/macOS/iOS 构建不受影响。
 4. `custom_protocol`（同步+异步）、IPC、`evaluate_script_with_callback`、导航拦截、权限、下载、cookie、devtools、bounds/visible/focus 在 Linux Chromium 后端可用并有测试或冒烟验证。

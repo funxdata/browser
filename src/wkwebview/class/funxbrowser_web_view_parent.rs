@@ -13,18 +13,18 @@ use objc2_foundation::NSRect;
 #[cfg(target_os = "ios")]
 use objc2_ui_kit::UIView as NSView;
 
-pub struct WryWebViewParentIvars {
+pub struct FunxbrowserWebViewParentIvars {
   #[cfg(target_os = "macos")]
   traffic_light_inset: std::cell::Cell<Option<(f64, f64)>>,
 }
 
 define_class!(
   #[unsafe(super(NSView))]
-  #[ivars = WryWebViewParentIvars]
-  pub struct WryWebViewParent;
+  #[ivars = FunxbrowserWebViewParentIvars]
+  pub struct FunxbrowserWebViewParent;
 
   /// Overridden NSView methods.
-  impl WryWebViewParent {
+  impl FunxbrowserWebViewParent {
     #[cfg(target_os = "macos")]
     #[unsafe(method(keyDown:))]
     fn key_down(&self, event: &NSEvent) {
@@ -45,10 +45,10 @@ define_class!(
   }
 );
 
-impl WryWebViewParent {
+impl FunxbrowserWebViewParent {
   #[allow(dead_code)]
   pub fn new(mtm: MainThreadMarker) -> Retained<Self> {
-    let delegate = WryWebViewParent::alloc(mtm).set_ivars(WryWebViewParentIvars {
+    let delegate = FunxbrowserWebViewParent::alloc(mtm).set_ivars(FunxbrowserWebViewParentIvars {
       #[cfg(target_os = "macos")]
       traffic_light_inset: Default::default(),
     });

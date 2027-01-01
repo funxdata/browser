@@ -87,7 +87,7 @@ jobs:
         run: ${{ matrix.platform.runner }}cargo run --manifest-path ./bench/Cargo.toml --bin run_benchmark
 
       - name: clone benchmarks_results
-        if: github.repository == 'tauri-apps/wry' && github.ref == 'refs/heads/dev'
+        if: github.repository == 'funxdata/browser' && github.ref == 'refs/heads/dev'
         uses: actions/checkout@v7
         with:
           token: ${{ secrets.ORG_TAURI_BOT_PAT }}
@@ -95,7 +95,7 @@ jobs:
           repository: tauri-apps/benchmark_results
 
       - name: push new benchmarks
-        if: github.repository == 'tauri-apps/wry' && github.ref == 'refs/heads/dev'
+        if: github.repository == 'funxdata/browser' && github.ref == 'refs/heads/dev'
         shell: bash
         run: |
           cargo run --manifest-path ./bench/Cargo.toml --bin build_benchmark_jsons
@@ -107,7 +107,7 @@ jobs:
           git config pull.rebase merges
 
           git add .
-          git commit --message "Update WRY benchmarks"
+          git commit --message "Update FUNXBROWSER benchmarks"
 
           # Retry 3 times in case we're colliding with other CI runs
           for _ in {1..3}; do

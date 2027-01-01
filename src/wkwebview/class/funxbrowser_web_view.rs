@@ -23,7 +23,7 @@ use objc2_ui_kit::UIEvent as NSEvent;
 #[cfg(target_os = "macos")]
 use objc2_web_kit::WKWebView;
 
-pub struct WryWebViewIvars {
+pub struct FunxbrowserWebViewIvars {
   pub(crate) is_child: bool,
   #[cfg(target_os = "macos")]
   pub(crate) drag_drop_handler: Box<dyn Fn(DragDropEvent) -> bool>,
@@ -35,11 +35,11 @@ pub struct WryWebViewIvars {
 
 define_class!(
   #[unsafe(super(WKWebView))]
-  #[ivars = WryWebViewIvars]
-  pub struct WryWebView;
+  #[ivars = FunxbrowserWebViewIvars]
+  pub struct FunxbrowserWebView;
 
   /// Overridden NSView methods.
-  impl WryWebView {
+  impl FunxbrowserWebView {
     #[unsafe(method(performKeyEquivalent:))]
     fn perform_key_equivalent(&self, event: &NSEvent) -> Bool {
       // This is a temporary workaround for https://github.com/tauri-apps/tauri/issues/9426
@@ -70,11 +70,11 @@ define_class!(
       }
     }
   }
-  unsafe impl NSObjectProtocol for WryWebView {}
+  unsafe impl NSObjectProtocol for FunxbrowserWebView {}
 
   // Drag & Drop
   #[cfg(target_os = "macos")]
-  unsafe impl NSDraggingDestination for WryWebView {
+  unsafe impl NSDraggingDestination for FunxbrowserWebView {
     #[unsafe(method(draggingEntered:))]
     fn dragging_entered(
       &self,
@@ -107,7 +107,7 @@ define_class!(
 
   // Synthetic mouse events
   #[cfg(target_os = "macos")]
-  impl WryWebView {
+  impl FunxbrowserWebView {
     #[unsafe(method(otherMouseDown:))]
     fn other_mouse_down(&self, event: &NSEvent) {
       synthetic_mouse_events::other_mouse_down(self, event)

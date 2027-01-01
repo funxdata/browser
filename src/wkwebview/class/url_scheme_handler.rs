@@ -23,7 +23,7 @@ use objc2_foundation::{
 };
 use objc2_web_kit::{WKURLSchemeHandler, WKURLSchemeTask};
 
-use crate::{RequestAsyncResponder, WryWebView, wkwebview::WEBVIEW_STATE};
+use crate::{FunxbrowserWebView, RequestAsyncResponder, wkwebview::WEBVIEW_STATE};
 use task::Task;
 
 pub fn create(name: &str) -> &AnyClass {
@@ -58,12 +58,12 @@ pub fn create(name: &str) -> &AnyClass {
 extern "C" fn start_task(
   this: &AnyObject,
   _sel: objc2::runtime::Sel,
-  webview: &WryWebView,
+  webview: &FunxbrowserWebView,
   task: &ProtocolObject<dyn WKURLSchemeTask>,
 ) {
   #[cfg(feature = "tracing")]
   let span =
-    tracing::info_span!(parent: None, "wry::custom_protocol::handle", uri = tracing::field::Empty)
+    tracing::info_span!(parent: None, "funxbrowser::custom_protocol::handle", uri = tracing::field::Empty)
       .entered();
 
   let ivar = this.class().instance_variable(c"webview_id").unwrap();
@@ -139,7 +139,7 @@ extern "C" fn start_task(
     let responder: Box<dyn FnOnce(HttpResponse<Cow<'static, [u8]>>) + Send> =
       Box::new(move |sent_response| {
         #[cfg(feature = "tracing")]
-        let span = tracing::info_span!("wry::custom_protocol::call_handler"); // create before moving threads
+        let span = tracing::info_span!("funxbrowser::custom_protocol::call_handler"); // create before moving threads
         on_main(move |mtm| {
           #[cfg(feature = "tracing")]
           let _span = span.entered();
@@ -162,7 +162,7 @@ extern "C" fn start_task(
     match http_request.body(sent_form_body) {
       Ok(final_request) => {
         #[cfg(feature = "tracing")]
-        let _span = tracing::info_span!("wry::custom_protocol::call_handler").entered();
+        let _span = tracing::info_span!("funxbrowser::custom_protocol::call_handler").entered();
 
         function(
           &webview_id,
@@ -344,7 +344,7 @@ fn on_main(f: impl FnOnce(MainThreadMarker) + Send + 'static) {
 extern "C" fn stop_task(
   _this: &ProtocolObject<dyn WKURLSchemeHandler>,
   _sel: objc2::runtime::Sel,
-  webview: &WryWebView,
+  webview: &FunxbrowserWebView,
   task: &ProtocolObject<dyn WKURLSchemeTask>,
 ) {
   Task::stop(webview.mtm(), task);

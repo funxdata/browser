@@ -101,7 +101,7 @@ pub fn destroy_webview(activity_id: ActivityId, webview_id: &WebviewId) {
   CUSTOM_PROTOCOL_HOSTS.lock().unwrap().remove(webview_id);
 }
 
-/// Sets up the necessary logic for wry to be able to create the webviews later.
+/// Sets up the necessary logic for funxbrowser to be able to create the webviews later.
 ///
 /// This function must be run on the thread where the [`JNIEnv`] is registered and the looper is local,
 /// hence the requirement for a [`ThreadLooper`].

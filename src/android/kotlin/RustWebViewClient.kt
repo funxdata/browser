@@ -23,7 +23,7 @@ class RustWebViewClient(webView: RustWebView, context: Context): WebViewClient()
     @Volatile var currentUrl: String = "about:blank"
     private var lastInterceptedUrl: Uri? = null
     private var pendingUrlRedirect: String? = null
-    // the URL wry answered for the newest main-frame request, without its fragment; consumed by the next onPageStarted
+    // the URL funxbrowser answered for the newest main-frame request, without its fragment; consumed by the next onPageStarted
     private var servedMainFrameUrl: String? = null
     private var newestMainFrameRequest: WebResourceRequest? = null
     // the URL of the page the onPageStarted guard replaced, until the next page starts
@@ -119,7 +119,7 @@ class RustWebViewClient(webView: RustWebView, context: Context): WebViewClient()
 
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
         super.doUpdateVisitedHistory(view, url, isReload)
-        (view.context as? WryActivity)?.onWebViewHistoryChanged(view)
+        (view.context as? FunxbrowserActivity)?.onWebViewHistoryChanged(view)
 
         // the page committed (error pages report nothing else), so loading its URL again replaces its entry
         if (url == reloadOnCommitUrl) {

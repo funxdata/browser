@@ -1,3 +1,10 @@
+# 0.2.0
+
+- Rename the crate and public API branding from `wry` to `funxbrowser`.
+- The Rust library name is now `funxbrowser` (`use funxbrowser::...`).
+- Linux: Chromium/CEF backend, X11 embedding and GTK container integration.
+- Publish workflow: pushing a `v*` tag publishes to crates.io and creates a GitHub Release.
+
 # Changelog
 
 ## [0.58.3]

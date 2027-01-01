@@ -286,7 +286,7 @@ impl<'a> MainPipe<'a> {
         )?;
         let web_chrome_client = self.env.new_object(
           &rust_webchrome_client_class,
-          format!("(L{package}/WryActivity;Ljava/lang/String;)V"),
+          format!("(L{package}/FunxbrowserActivity;Ljava/lang/String;)V"),
           &[(&activity).into(), (&id).into()],
         )?;
         self.env.call_method(
@@ -339,7 +339,7 @@ impl<'a> MainPipe<'a> {
 
           #[cfg(feature = "tracing")]
           let span = std::sync::Mutex::new(Some(SendEnteredSpan(
-            tracing::debug_span!("wry::eval").entered(),
+            tracing::debug_span!("funxbrowser::eval").entered(),
           )));
 
           EVAL_CALLBACKS

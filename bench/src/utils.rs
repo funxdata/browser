@@ -57,7 +57,7 @@ pub fn bench_root_path() -> PathBuf {
 }
 
 #[allow(dead_code)]
-pub fn wry_root_path() -> PathBuf {
+pub fn funxbrowser_root_path() -> PathBuf {
   bench_root_path().parent().unwrap().to_path_buf()
 }
 

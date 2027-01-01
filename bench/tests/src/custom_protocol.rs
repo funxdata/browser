@@ -14,7 +14,7 @@ const INDEX_HTML: &[u8] = br#"
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 </head>
 <body>
-    <h1>Welcome to WRY!</h1>
+    <h1>Welcome to FUNXBROWSER!</h1>
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         ipc.postMessage('dom-loaded')
@@ -28,10 +28,10 @@ struct MessageParameters {
   message: String,
 }
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
 
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   use tao::{
@@ -39,8 +39,8 @@ fn main() -> wry::Result<()> {
     event_loop::{ControlFlow, EventLoop},
     window::WindowBuilder,
   };
-  use wry::http::Request;
-  use wry::{
+  use funxbrowser::http::Request;
+  use funxbrowser::{
     http::{header::CONTENT_TYPE, Response},
     WebViewBuilder,
   };
@@ -56,13 +56,13 @@ fn main() -> wry::Result<()> {
 
   let builder = WebViewBuilder::new()
     .with_ipc_handler(handler)
-    .with_custom_protocol("wrybench".into(), move |_id, _request| {
+    .with_custom_protocol("funxbrowserbench".into(), move |_id, _request| {
       Response::builder()
         .header(CONTENT_TYPE, "text/html")
         .body(INDEX_HTML.into())
         .unwrap()
     })
-    .with_url("wrybench://localhost");
+    .with_url("funxbrowserbench://localhost");
 
   #[cfg(any(
     target_os = "windows",
@@ -80,7 +80,7 @@ fn main() -> wry::Result<()> {
   )))]
   let _webview = {
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
+    use funxbrowser::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox)?
   };

@@ -23,7 +23,9 @@ use objc2_web_kit::{
   WKFrameInfo, WKMediaCaptureType, WKPermissionDecision, WKSecurityOrigin, WKUIDelegate,
 };
 
-use crate::{NewWindowFeatures, NewWindowResponse, PermissionKind, PermissionResponse, WryWebView};
+use crate::{
+  FunxbrowserWebView, NewWindowFeatures, NewWindowResponse, PermissionKind, PermissionResponse,
+};
 
 #[cfg(target_os = "macos")]
 struct NewWindow {
@@ -32,7 +34,7 @@ struct NewWindow {
   #[allow(dead_code)]
   webview: Retained<objc2_web_kit::WKWebView>,
   #[allow(dead_code)]
-  delegate: Retained<WryNSWindowDelegate>,
+  delegate: Retained<FunxbrowserNSWindowDelegate>,
 }
 
 // SAFETY: we are not using the new window at all, just dropping it on another thread
@@ -47,7 +49,7 @@ impl Drop for NewWindow {
 }
 
 #[cfg(target_os = "macos")]
-struct WryNSWindowDelegateIvars {
+struct FunxbrowserNSWindowDelegateIvars {
   on_close: Box<dyn Fn()>,
 }
 
@@ -55,12 +57,12 @@ struct WryNSWindowDelegateIvars {
 define_class!(
   #[unsafe(super(NSObject))]
   #[thread_kind = MainThreadOnly]
-  #[ivars = WryNSWindowDelegateIvars]
-  struct WryNSWindowDelegate;
+  #[ivars = FunxbrowserNSWindowDelegateIvars]
+  struct FunxbrowserNSWindowDelegate;
 
-  unsafe impl NSObjectProtocol for WryNSWindowDelegate {}
+  unsafe impl NSObjectProtocol for FunxbrowserNSWindowDelegate {}
 
-  unsafe impl NSWindowDelegate for WryNSWindowDelegate {
+  unsafe impl NSWindowDelegate for FunxbrowserNSWindowDelegate {
     #[unsafe(method(windowWillClose:))]
     unsafe fn will_close(&self, _notification: &objc2_foundation::NSNotification) {
       let on_close = &self.ivars().on_close;
@@ -70,16 +72,16 @@ define_class!(
 );
 
 #[cfg(target_os = "macos")]
-impl WryNSWindowDelegate {
+impl FunxbrowserNSWindowDelegate {
   pub fn new(mtm: MainThreadMarker, on_close: Box<dyn Fn()>) -> Retained<Self> {
     let delegate = mtm
-      .alloc::<WryNSWindowDelegate>()
-      .set_ivars(WryNSWindowDelegateIvars { on_close });
+      .alloc::<FunxbrowserNSWindowDelegate>()
+      .set_ivars(FunxbrowserNSWindowDelegateIvars { on_close });
     unsafe { msg_send![super(delegate), init] }
   }
 }
 
-pub struct WryWebViewUIDelegateIvars {
+pub struct FunxbrowserWebViewUIDelegateIvars {
   #[cfg(target_os = "macos")]
   new_window_req_handler: Option<Box<dyn Fn(String, NewWindowFeatures) -> NewWindowResponse>>,
   #[cfg(target_os = "macos")]
@@ -90,17 +92,17 @@ pub struct WryWebViewUIDelegateIvars {
 define_class!(
   #[unsafe(super(NSObject))]
   #[thread_kind = MainThreadOnly]
-  #[ivars = WryWebViewUIDelegateIvars]
-  pub struct WryWebViewUIDelegate;
+  #[ivars = FunxbrowserWebViewUIDelegateIvars]
+  pub struct FunxbrowserWebViewUIDelegate;
 
-  unsafe impl NSObjectProtocol for WryWebViewUIDelegate {}
+  unsafe impl NSObjectProtocol for FunxbrowserWebViewUIDelegate {}
 
-  unsafe impl WKUIDelegate for WryWebViewUIDelegate {
+  unsafe impl WKUIDelegate for FunxbrowserWebViewUIDelegate {
     #[cfg(target_os = "macos")]
     #[unsafe(method(webView:runOpenPanelWithParameters:initiatedByFrame:completionHandler:))]
     fn run_file_upload_panel(
       &self,
-      _webview: &WryWebView,
+      _webview: &FunxbrowserWebView,
       open_panel_params: &WKOpenPanelParameters,
       _frame: &WKFrameInfo,
       handler: &block2::Block<dyn Fn(*const NSArray<NSURL>)>,
@@ -138,7 +140,7 @@ define_class!(
     #[unsafe(method(webView:requestMediaCapturePermissionForOrigin:initiatedByFrame:type:decisionHandler:))]
     fn request_media_capture_permission(
       &self,
-      _webview: &WryWebView,
+      _webview: &FunxbrowserWebView,
       _origin: &WKSecurityOrigin,
       _frame: &WKFrameInfo,
       capture_type: WKMediaCaptureType,
@@ -180,7 +182,7 @@ define_class!(
     #[unsafe(method_id(webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:))]
     unsafe fn create_web_view_for_navigation_action(
       &self,
-      webview: &WryWebView,
+      webview: &FunxbrowserWebView,
       configuration: &objc2_web_kit::WKWebViewConfiguration,
       action: &objc2_web_kit::WKNavigationAction,
       window_features: &objc2_web_kit::WKWindowFeatures,
@@ -271,7 +273,7 @@ define_class!(
 
             let new_windows = self.ivars().new_windows.clone();
             let window_id = Retained::as_ptr(&window) as usize;
-            let delegate = WryNSWindowDelegate::new(
+            let delegate = FunxbrowserNSWindowDelegate::new(
               mtm,
               Box::new(move || {
                 new_windows
@@ -302,7 +304,7 @@ define_class!(
   }
 );
 
-impl WryWebViewUIDelegate {
+impl FunxbrowserWebViewUIDelegate {
   pub fn new(
     mtm: MainThreadMarker,
     new_window_req_handler: Option<Box<dyn Fn(String, NewWindowFeatures) -> NewWindowResponse>>,
@@ -311,15 +313,16 @@ impl WryWebViewUIDelegate {
     #[cfg(target_os = "ios")]
     let _new_window_req_handler = new_window_req_handler;
 
-    let delegate = mtm
-      .alloc::<WryWebViewUIDelegate>()
-      .set_ivars(WryWebViewUIDelegateIvars {
-        #[cfg(target_os = "macos")]
-        new_window_req_handler,
-        #[cfg(target_os = "macos")]
-        new_windows: Rc::new(RefCell::new(vec![])),
-        permission_handler,
-      });
+    let delegate =
+      mtm
+        .alloc::<FunxbrowserWebViewUIDelegate>()
+        .set_ivars(FunxbrowserWebViewUIDelegateIvars {
+          #[cfg(target_os = "macos")]
+          new_window_req_handler,
+          #[cfg(target_os = "macos")]
+          new_windows: Rc::new(RefCell::new(vec![])),
+          permission_handler,
+        });
     unsafe { msg_send![super(delegate), init] }
   }
 }

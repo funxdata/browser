@@ -4,10 +4,10 @@
 
 use std::process::exit;
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
 
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   use tao::{
@@ -15,8 +15,8 @@ fn main() -> wry::Result<()> {
     event_loop::{ControlFlow, EventLoop},
     window::WindowBuilder,
   };
-  use wry::http::Request;
-  use wry::{
+  use funxbrowser::http::Request;
+  use funxbrowser::{
     http::{header::CONTENT_TYPE, Response},
     WebViewBuilder,
   };
@@ -31,9 +31,9 @@ fn main() -> wry::Result<()> {
   };
 
   let builder = WebViewBuilder::new()
-    .with_custom_protocol("wrybench".into(), move |_id, request| {
+    .with_custom_protocol("funxbrowserbench".into(), move |_id, request| {
       let path = request.uri().to_string();
-      let requested_asset_path = path.strip_prefix("wrybench://localhost").unwrap();
+      let requested_asset_path = path.strip_prefix("funxbrowserbench://localhost").unwrap();
       let (data, mimetype): (_, String) = match requested_asset_path {
         "/index.css" => (
           include_bytes!("static/index.css").as_slice().into(),
@@ -58,7 +58,7 @@ fn main() -> wry::Result<()> {
         .body(data)
         .unwrap()
     })
-    .with_url("wrybench://localhost")
+    .with_url("funxbrowserbench://localhost")
     .with_ipc_handler(handler);
 
   #[cfg(any(
@@ -77,7 +77,7 @@ fn main() -> wry::Result<()> {
   )))]
   let _webview = {
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
+    use funxbrowser::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox)?
   };

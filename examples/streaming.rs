@@ -7,6 +7,10 @@ use std::{
   path::PathBuf,
 };
 
+use funxbrowser::{
+  WebViewBuilder,
+  http::{Request, Response, header::*},
+};
 use http::{StatusCode, header};
 use http_range::HttpRange;
 use tao::{
@@ -14,23 +18,18 @@ use tao::{
   event_loop::{ControlFlow, EventLoop},
   window::WindowBuilder,
 };
-use wry::{
-  WebViewBuilder,
-  http::{Request, Response, header::*},
-};
 
-pub fn main() -> wry::Result<()> {
+pub fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   let event_loop = EventLoop::new();
   let window = WindowBuilder::new().build(&event_loop).unwrap();
 
   let builder = WebViewBuilder::new()
-    .with_custom_protocol(
-      "wry".into(),
-      move |_webview_id, request| match wry_protocol(request) {
+    .with_custom_protocol("funxbrowser".into(), move |_webview_id, request| {
+      match funxbrowser_protocol(request) {
         Ok(r) => r.map(Into::into),
         Err(e) => http::Response::builder()
           .header(CONTENT_TYPE, "text/plain")
@@ -38,8 +37,8 @@ pub fn main() -> wry::Result<()> {
           .body(e.to_string().as_bytes().to_vec())
           .unwrap()
           .map(Into::into),
-      },
-    )
+      }
+    })
     .with_custom_protocol(
       "stream".into(),
       move |_webview_id, request| match stream_protocol(request) {
@@ -53,7 +52,7 @@ pub fn main() -> wry::Result<()> {
       },
     )
     // tell the webview to load the custom protocol
-    .with_url("wry://localhost");
+    .with_url("funxbrowser://localhost");
 
   #[cfg(any(
     target_os = "windows",
@@ -69,8 +68,8 @@ pub fn main() -> wry::Result<()> {
     target_os = "android"
   )))]
   let _webview = {
+    use funxbrowser::WebViewBuilderExtUnix;
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox)?
   };
@@ -88,7 +87,7 @@ pub fn main() -> wry::Result<()> {
   });
 }
 
-fn wry_protocol(
+fn funxbrowser_protocol(
   request: Request<Vec<u8>>,
 ) -> Result<http::Response<Vec<u8>>, Box<dyn std::error::Error>> {
   let path = request.uri().path();

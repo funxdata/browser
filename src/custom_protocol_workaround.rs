@@ -170,8 +170,8 @@ mod tests {
   #[test]
   fn checks_if_custom_protocol_uri() {
     let scheme = "http";
-    let uri = "http://wry.localhost/path/to/page";
-    assert!(is_work_around_uri(uri, scheme, "wry"));
+    let uri = "http://funxbrowser.localhost/path/to/page";
+    assert!(is_work_around_uri(uri, scheme, "funxbrowser"));
     assert!(!is_work_around_uri(uri, scheme, "asset"));
   }
 
@@ -263,7 +263,10 @@ mod tests {
     ] {
       assert_eq!(route(uri, &mappings), None, "{uri}");
     }
-    for uri in ["https://app.example.com/", "http://wry.localhost/path"] {
+    for uri in [
+      "https://app.example.com/",
+      "http://funxbrowser.localhost/path",
+    ] {
       assert_eq!(route(uri, &[]), None, "{uri}");
     }
   }
@@ -314,7 +317,7 @@ mod tests {
       "tauri://localhost.evil.net/",
       "tauri://localhostx/",
       "tauri://example.com/localhost",
-      "wry://localhost/",
+      "funxbrowser://localhost/",
       "https://localhost/",
       "tauri:localhost/",
     ] {

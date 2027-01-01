@@ -1,9 +1,9 @@
 use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType};
 use objc2_foundation::NSString;
 
-use super::WryWebView;
+use super::FunxbrowserWebView;
 
-pub(crate) fn other_mouse_down(this: &WryWebView, event: &NSEvent) {
+pub(crate) fn other_mouse_down(this: &FunxbrowserWebView, event: &NSEvent) {
   unsafe {
     if event.r#type() == NSEventType::OtherMouseDown {
       let button_number = event.buttonNumber();
@@ -27,7 +27,7 @@ pub(crate) fn other_mouse_down(this: &WryWebView, event: &NSEvent) {
     this.mouseDown(event);
   }
 }
-pub(crate) fn other_mouse_up(this: &WryWebView, event: &NSEvent) {
+pub(crate) fn other_mouse_up(this: &FunxbrowserWebView, event: &NSEvent) {
   unsafe {
     if event.r#type() == NSEventType::OtherMouseUp {
       let button_number = event.buttonNumber();
@@ -53,7 +53,7 @@ pub(crate) fn other_mouse_up(this: &WryWebView, event: &NSEvent) {
 }
 
 unsafe fn create_js_mouse_event(
-  view: &WryWebView,
+  view: &FunxbrowserWebView,
   event: &NSEvent,
   down: bool,
   back_button: bool,

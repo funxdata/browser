@@ -6,7 +6,7 @@
   native <methods>;
 }
 
--keep class {{package-unescaped}}.WryActivity {
+-keep class {{package-unescaped}}.FunxbrowserActivity {
   public <init>(...);
 
   void setWebView({{package-unescaped}}.RustWebView);

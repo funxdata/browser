@@ -1,3 +1,7 @@
+use funxbrowser::{
+  Rect, WebViewBuilder,
+  dpi::{LogicalPosition, LogicalSize},
+};
 use std::{borrow::Cow, sync::Arc};
 use winit::{
   application::ApplicationHandler,
@@ -5,15 +9,11 @@ use winit::{
   event_loop::{ActiveEventLoop, EventLoop},
   window::{Window, WindowId},
 };
-use wry::{
-  Rect, WebViewBuilder,
-  dpi::{LogicalPosition, LogicalSize},
-};
 
 #[derive(Default)]
 struct State {
   window: Option<Arc<Window>>,
-  webview: Option<wry::WebView>,
+  webview: Option<funxbrowser::WebView>,
   gfx_state: Option<GfxState>,
 }
 
@@ -247,7 +247,7 @@ impl ApplicationHandler for State {
 
 fn main() {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   #[cfg(any(

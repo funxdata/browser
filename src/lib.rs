@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
-//! <p align="center"><img height="100" src="https://raw.githubusercontent.com/tauri-apps/wry/refs/heads/dev/.github/splash.png" alt="WRY Webview Rendering library" /></p>
+//! <p align="center"><img height="100" src="https://raw.githubusercontent.com/funxdata/browser/dev/funxbrowser-logo.svg" alt="Funxbrowser WebView Rendering library" /></p>
 //!
 //! [![](https://img.shields.io/crates/v/funxbrowser?style=flat-square)](https://crates.io/crates/funxbrowser) [![](https://img.shields.io/docsrs/funxbrowser?style=flat-square)](https://docs.rs/funxbrowser/)
 //! [![License](https://img.shields.io/badge/License-MIT%20or%20Apache%202-green.svg)](https://opencollective.com/tauri)
@@ -11,10 +11,10 @@
 //! [![https://good-labs.github.io/greater-good-affirmation/assets/images/badge.svg](https://good-labs.github.io/greater-good-affirmation/assets/images/badge.svg)](https://good-labs.github.io/greater-good-affirmation)
 //! [![support](https://img.shields.io/badge/sponsor-Open%20Collective-blue.svg)](https://opencollective.com/tauri)
 //!
-//! Wry is a cross-platform WebView rendering library.
+//! Funxbrowser is a cross-platform WebView rendering library.
 //!
 //! The webview requires a running event loop and a window type that implements [`HasWindowHandle`],
-//! or a gtk container widget (GTK 3) on Linux. On Linux wry uses Chromium Embedded Framework (CEF)
+//! or a gtk container widget (GTK 3) on Linux. On Linux funxbrowser uses Chromium Embedded Framework (CEF)
 //! and currently only supports X11. You can use a windowing library like [`tao`] or [`winit`].
 //!
 //! ## Examples
@@ -23,12 +23,12 @@
 //! See the following example using [`winit`]:
 //!
 //! ```no_run
-//! # use wry::{WebViewBuilder, raw_window_handle};
+//! # use funxbrowser::{WebViewBuilder, raw_window_handle};
 //! # use winit::{application::ApplicationHandler, event::WindowEvent, event_loop::{ActiveEventLoop, EventLoop}, window::{Window, WindowId}};
 //! #[derive(Default)]
 //! struct App {
 //!   window: Option<Window>,
-//!   webview: Option<wry::WebView>,
+//!   webview: Option<funxbrowser::WebView>,
 //! }
 //!
 //! impl ApplicationHandler for App {
@@ -55,12 +55,12 @@
 //! GTK 3 container. The following example uses [`tao`]:
 //!
 //! ```no_run
-//! # use wry::WebViewBuilder;
+//! # use funxbrowser::WebViewBuilder;
 //! # use tao::{window::WindowBuilder, event_loop::EventLoop};
 //! # #[cfg(target_os = "linux")]
 //! # use tao::platform::unix::WindowExtUnix;
 //! # #[cfg(target_os = "linux")]
-//! # use wry::WebViewBuilderExtUnix;
+//! # use funxbrowser::WebViewBuilderExtUnix;
 //! let event_loop = EventLoop::new();
 //! let window = WindowBuilder::new().build(&event_loop).unwrap();
 //!
@@ -78,12 +78,12 @@
 //! macOS, Windows and Linux (X11 Only).
 //!
 //! ```no_run
-//! # use wry::{WebViewBuilder, raw_window_handle, Rect, dpi::*};
+//! # use funxbrowser::{WebViewBuilder, raw_window_handle, Rect, dpi::*};
 //! # use winit::{application::ApplicationHandler, event::WindowEvent, event_loop::{ActiveEventLoop, EventLoop}, window::{Window, WindowId}};
 //! #[derive(Default)]
 //! struct App {
 //!   window: Option<Window>,
-//!   webview: Option<wry::WebView>,
+//!   webview: Option<funxbrowser::WebView>,
 //! }
 //!
 //! impl ApplicationHandler for App {
@@ -114,10 +114,10 @@
 //! [`WebViewExtUnix::new_gtk`] or [`WebViewBuilderExtUnix::build_gtk`] with [`gtk::Fixed`].
 //!
 //! ```no_run
-//! # use wry::{WebViewBuilder, raw_window_handle, Rect, dpi::*};
+//! # use funxbrowser::{WebViewBuilder, raw_window_handle, Rect, dpi::*};
 //! # use tao::{window::WindowBuilder, event_loop::EventLoop};
 //! # #[cfg(target_os = "linux")]
-//! # use wry::WebViewBuilderExtUnix;
+//! # use funxbrowser::WebViewBuilderExtUnix;
 //! # #[cfg(target_os = "linux")]
 //! # use tao::platform::unix::WindowExtUnix;
 //! let event_loop = EventLoop::new();
@@ -149,17 +149,17 @@
 //!
 //! ### Linux
 //!
-//! On Linux wry uses Chromium Embedded Framework (CEF) to provide webviews. `cef-dll-sys`
+//! On Linux funxbrowser uses Chromium Embedded Framework (CEF) to provide webviews. `cef-dll-sys`
 //! downloads and builds CEF during the build (set `CEF_PATH` to use a pre-downloaded CEF
-//! distribution). Applications must call `wry::cef_execute_process()` at the start of `main`
+//! distribution). Applications must call `funxbrowser::cef_execute_process()` at the start of `main`
 //! and exit when it returns `Some(code)`. CEF is initialized lazily when the first webview is
-//! created; wry drives CEF's external message pump through a GLib timeout, so GLib/GTK based
+//! created; funxbrowser drives CEF's external message pump through a GLib timeout, so GLib/GTK based
 //! event loops (such as `tao`'s or `gtk::main_iteration_do`) work automatically. Other event
-//! loops must call `wry::cef_do_message_loop_work()` periodically. Only X11 window handles are
+//! loops must call `funxbrowser::cef_do_message_loop_work()` periodically. Only X11 window handles are
 //! supported for now. `build_gtk` requires GTK 3 and `gtk::init` before creating a webview.
 //!
 //! ```no_run
-//! # use wry::{WebView, WebViewBuilder};
+//! # use funxbrowser::{WebView, WebViewBuilder};
 //! # use winit::{application::ApplicationHandler, event::WindowEvent, event_loop::{ActiveEventLoop, EventLoop}, window::{Window, WindowId}};
 //! #[derive(Default)]
 //! struct App {
@@ -266,44 +266,44 @@
 //!
 //! ### Windows
 //!
-//! WebView2 provided by Microsoft Edge Chromium is used. So wry supports Windows 7, 8, 10 and 11.
+//! WebView2 provided by Microsoft Edge Chromium is used. So funxbrowser supports Windows 7, 8, 10 and 11.
 //!
 //! ### Android
 //!
-//! In order for `wry` to be able to create webviews on Android, there are a few requirements that your application needs to uphold:
+//! In order for `funxbrowser` to be able to create webviews on Android, there are a few requirements that your application needs to uphold:
 //!
 //! 1. You need to set a few environment variables that will be used to generate the necessary kotlin
-//!    files that you need to include in your Android application for wry to function properly.
-//!    - `WRY_ANDROID_PACKAGE`: which is the reversed domain name of your android project and the app name in snake_case, for example, `com.wry.example.wry_app`
-//!    - `WRY_ANDROID_LIBRARY`: for example, if your cargo project has a lib name `wry_app`, it will generate `libwry_app.so` so you set this env var to `wry_app`
-//!    - `WRY_ANDROID_KOTLIN_FILES_OUT_DIR`: for example, `path/to/app/src/main/kotlin/com/wry/example`
-//! 2. Your main Android Activity needs to inherit `AppCompatActivity`, preferably it should use the generated `WryActivity` or inherit it.
-//! 3. Your Rust app needs to call `wry::android_setup` function to setup the necessary logic to be able to create webviews later on.
-//! 4. Your Rust app needs to call `wry::android_binding!` macro to setup the JNI functions that will be called by `WryActivity` and various other places.
+//!    files that you need to include in your Android application for funxbrowser to function properly.
+//!    - `FUNXBROWSER_ANDROID_PACKAGE`: which is the reversed domain name of your android project and the app name in snake_case, for example, `com.funxbrowser.example.funxbrowser_app`
+//!    - `FUNXBROWSER_ANDROID_LIBRARY`: for example, if your cargo project has a lib name `funxbrowser_app`, it will generate `libfunxbrowser_app.so` so you set this env var to `funxbrowser_app`
+//!    - `FUNXBROWSER_ANDROID_KOTLIN_FILES_OUT_DIR`: for example, `path/to/app/src/main/kotlin/com/funxbrowser/example`
+//! 2. Your main Android Activity needs to inherit `AppCompatActivity`, preferably it should use the generated `FunxbrowserActivity` or inherit it.
+//! 3. Your Rust app needs to call `funxbrowser::android_setup` function to setup the necessary logic to be able to create webviews later on.
+//! 4. Your Rust app needs to call `funxbrowser::android_binding!` macro to setup the JNI functions that will be called by `FunxbrowserActivity` and various other places.
 //!
-//! It is recommended to use the [`tao`](https://docs.rs/tao/latest/tao/) crate as it provides maximum compatibility with `wry`.
+//! It is recommended to use the [`tao`](https://docs.rs/tao/latest/tao/) crate as it provides maximum compatibility with `funxbrowser`.
 //!
 //! ```
 //! #[cfg(target_os = "android")]
 //! {
 //!   tao::android_binding!(
 //!       com_example,
-//!       wry_app,
-//!       WryActivity,
-//!       wry::android_setup, // pass the wry::android_setup function to tao which will be invoked when the event loop is created
+//!       funxbrowser_app,
+//!       FunxbrowserActivity,
+//!       funxbrowser::android_setup, // pass the funxbrowser::android_setup function to tao which will be invoked when the event loop is created
 //!       _start_app
 //!   );
-//!   wry::android_binding!(com_example, ttt);
+//!   funxbrowser::android_binding!(com_example, ttt);
 //! }
 //! ```
 //!
 //! If this feels overwhelming, you can just use the preconfigured template from [`cargo-mobile2`](https://github.com/tauri-apps/cargo-mobile2).
 //!
-//! For more information, check out [MOBILE.md](https://github.com/tauri-apps/wry/blob/dev/MOBILE.md).
+//! For more information, check out [MOBILE.md](https://github.com/funxdata/browser/blob/dev/MOBILE.md).
 //!
 //! ## Feature flags
 //!
-//! Wry uses a set of feature flags to toggle several advanced features.
+//! Funxbrowser uses a set of feature flags to toggle several advanced features.
 //!
 //! - `os-webview` (default): Enables the default WebView framework on the platform. This must be enabled
 //!   for the crate to work. On Linux this enables the Chromium Embedded Framework (CEF) backend.
@@ -402,7 +402,7 @@ pub(crate) mod wkwebview;
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 use wkwebview::*;
 #[cfg(any(target_os = "macos", target_os = "ios"))]
-pub use wkwebview::{PrintMargin, PrintOptions, WryWebView};
+pub use wkwebview::{FunxbrowserWebView, PrintMargin, PrintOptions};
 
 #[cfg(target_os = "windows")]
 pub(crate) mod webview2;
@@ -641,14 +641,14 @@ struct WebViewAttributes<'a> {
   /// if you wish to send requests with native `fetch` and `XmlHttpRequest` APIs. Here are the
   /// different Origin headers across platforms:
   ///
-  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `wry://path/to/page`).
-  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
+  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `funxbrowser://path/to/page`).
+  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://funxbrowser.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
   ///
   /// # Reading assets on mobile
   ///
   /// - Android: Android has `assets` and `resource` path finder to
   ///   locate your files in those directories. For more information, see [Loading in-app content](https://developer.android.com/guide/webapps/load-local-content) page.
-  /// - iOS: To get the path of your assets, you can call [`CFBundle::resources_path`](https://docs.rs/core-foundation/latest/core_foundation/bundle/struct.CFBundle.html#method.resources_path). So url like `wry://assets/index.html` could get the html file in assets directory.
+  /// - iOS: To get the path of your assets, you can call [`CFBundle::resources_path`](https://docs.rs/core-foundation/latest/core_foundation/bundle/struct.CFBundle.html#method.resources_path). So url like `funxbrowser://assets/index.html` could get the html file in assets directory.
   pub custom_protocols:
     HashMap<String, Box<dyn Fn(WebViewId, Request<Vec<u8>>, RequestAsyncResponder) + Send + Sync>>,
 
@@ -738,7 +738,7 @@ struct WebViewAttributes<'a> {
   /// - macOS: This will call private functions on **macOS**. It is enabled in **debug** builds,
   ///   but requires `devtools` feature flag to actually enable it in **release** builds.
   /// - Linux (Chromium/CEF): Opening devtools uses CEF's default devtools window.
-  /// - Android: Open `chrome://inspect/#devices` in Chrome to get the devtools window. Wry's `WebView` devtools API isn't supported on Android.
+  /// - Android: Open `chrome://inspect/#devices` in Chrome to get the devtools window. Funxbrowser's `WebView` devtools API isn't supported on Android.
   /// - iOS: Open Safari > Develop > [Your Device Name] > [Your WebView] to get the devtools window.
   pub devtools: bool,
 
@@ -837,7 +837,7 @@ struct WebViewAttributes<'a> {
   /// ## Example
   ///
   /// ```no_run
-  /// # use wry::{WebViewBuilder, PermissionKind, PermissionResponse};
+  /// # use funxbrowser::{WebViewBuilder, PermissionKind, PermissionResponse};
   /// let webview = WebViewBuilder::new()
   ///     .with_permission_handler(|kind| {
   ///         match kind {
@@ -1081,8 +1081,8 @@ impl<'a> WebViewBuilder<'a> {
   /// if you wish to send requests with native `fetch` and `XmlHttpRequest` APIs. Here are the
   /// different Origin headers across platforms:
   ///
-  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `wry://path/to/page`).
-  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
+  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `funxbrowser://path/to/page`).
+  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://funxbrowser.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
   ///
   /// # Reading assets on mobile
   ///
@@ -1091,7 +1091,7 @@ impl<'a> WebViewBuilder<'a> {
   ///   This function on Android can only be used to serve assets you can embed in the binary or are
   ///   elsewhere in Android (provided the app has appropriate access), but not from the `assets`
   ///   folder which lives within the apk. For the cases where this can be used, it works the same as in macOS and Linux.
-  /// - iOS: To get the path of your assets, you can call [`CFBundle::resources_path`](https://docs.rs/core-foundation/latest/core_foundation/bundle/struct.CFBundle.html#method.resources_path). So url like `wry://assets/index.html` could get the html file in assets directory.
+  /// - iOS: To get the path of your assets, you can call [`CFBundle::resources_path`](https://docs.rs/core-foundation/latest/core_foundation/bundle/struct.CFBundle.html#method.resources_path). So url like `funxbrowser://assets/index.html` could get the html file in assets directory.
   pub fn with_custom_protocol<F>(mut self, name: String, handler: F) -> Self
   where
     F: Fn(WebViewId, Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> + Send + Sync + 'static,
@@ -1138,15 +1138,15 @@ impl<'a> WebViewBuilder<'a> {
   /// if you wish to send requests with native `fetch` and `XmlHttpRequest` APIs. Here are the
   /// different Origin headers across platforms:
   ///
-  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `wry://path/to/page`).
-  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
+  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `funxbrowser://path/to/page`).
+  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://funxbrowser.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
   ///
   /// # Examples
   ///
   /// ```no_run
-  /// use wry::{WebViewBuilder, raw_window_handle};
+  /// use funxbrowser::{WebViewBuilder, raw_window_handle};
   /// WebViewBuilder::new()
-  ///   .with_asynchronous_custom_protocol("wry".into(), |_webview_id, request, responder| {
+  ///   .with_asynchronous_custom_protocol("funxbrowser".into(), |_webview_id, request, responder| {
   ///     // here you can use a tokio task, thread pool or anything
   ///     // to do heavy computation to resolve your request
   ///     // e.g. downloading files, opening the camera...
@@ -1307,7 +1307,7 @@ impl<'a> WebViewBuilder<'a> {
   /// - macOS: This will call private functions on **macOS**. It is enabled in **debug** builds,
   ///   but requires `devtools` feature flag to actually enable it in **release** builds.
   /// - Linux (Chromium/CEF): Opening devtools uses CEF's default devtools window.
-  /// - Android: Open `chrome://inspect/#devices` in Chrome to get the devtools window. Wry's `WebView` devtools API isn't supported on Android.
+  /// - Android: Open `chrome://inspect/#devices` in Chrome to get the devtools window. Funxbrowser's `WebView` devtools API isn't supported on Android.
   /// - iOS: Open Safari > Develop > [Your Device Name] > [Your WebView] to get the devtools window.
   pub fn with_devtools(mut self, devtools: bool) -> Self {
     self.attrs.devtools = devtools;
@@ -1358,7 +1358,7 @@ impl<'a> WebViewBuilder<'a> {
   /// ## Example
   ///
   /// ```no_run
-  /// # use wry::{WebViewBuilder, PermissionKind, PermissionResponse};
+  /// # use funxbrowser::{WebViewBuilder, PermissionKind, PermissionResponse};
   /// let webview = WebViewBuilder::new()
   ///     .with_permission_handler(|kind| {
   ///         match kind {
@@ -1572,7 +1572,7 @@ impl<'a> WebViewBuilder<'a> {
   ///   Call [`cef_execute_process`] at the start of `main` and let helper processes exit. CEF is
   ///   initialized lazily; the CEF message pump is driven from GLib (for GTK/tao loops) or can be
   ///   called manually with [`cef_do_message_loop_work`].
-  ///   Checkout the [Platform Considerations](https://docs.rs/funxbrowser/latest/wry/#platform-considerations) section in the crate root documentation.
+  ///   Checkout the [Platform Considerations](https://docs.rs/funxbrowser/latest/funxbrowser/#platform-considerations) section in the crate root documentation.
   /// - **Windows**: The webview will auto-resize when the passed handle is resized.
   /// - **Linux (X11)**: Unlike macOS and Windows, the webview will not auto-resize and you'll need to call [`WebView::set_bounds`] manually.
   ///
@@ -1595,7 +1595,7 @@ impl<'a> WebViewBuilder<'a> {
   /// - **Linux**: Uses the Chromium (CEF) backend and creates the webview in a child X11 window of
   ///   the `parent` window. Only X11 is supported; this method won't work on Wayland.
   ///   Call [`cef_execute_process`] at the start of `main`. Checkout the
-  ///   [Platform Considerations](https://docs.rs/funxbrowser/latest/wry/#platform-considerations) section.
+  ///   [Platform Considerations](https://docs.rs/funxbrowser/latest/funxbrowser/#platform-considerations) section.
   /// - **Android/iOS:** Unsupported.
   ///
   /// # Panics:
@@ -1818,7 +1818,7 @@ pub trait WebViewBuilderExtWindows {
   /// ## Warning
   ///
   /// - Webview instances with different browser arguments must also have different [data directories](WebContext::new).
-  /// - By default wry passes `--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection`
+  /// - By default funxbrowser passes `--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection`
   ///   `--autoplay-policy=no-user-gesture-required` if autoplay is enabled
   ///   and `--proxy-server=<scheme>://<host>:<port>` if a proxy is set.
   ///   so if you use this method, you have to add these arguments yourself if you want to keep the same behavior.
@@ -1989,7 +1989,7 @@ pub trait WebViewBuilderExtAndroid {
 
   /// Use [WebViewAssetLoader](https://developer.android.com/reference/kotlin/androidx/webkit/WebViewAssetLoader)
   /// to load assets from Android's `asset` folder when using `with_url` as `<protocol>://assets/` (e.g.:
-  /// `wry://assets/index.html`). Note that this registers a custom protocol with the provided
+  /// `funxbrowser://assets/index.html`). Note that this registers a custom protocol with the provided
   /// String, similar to [`with_custom_protocol`], but also sets the WebViewAssetLoader with the
   /// necessary domain (which is fixed as `<protocol>.assets`). This cannot be used in conjunction
   /// to `with_custom_protocol` for Android, as it changes the way in which requests are handled.
@@ -2016,7 +2016,7 @@ pub trait WebViewBuilderExtAndroid {
   ///
   /// Requests redirected to the host and WebSocket connections to it can reach the real server, including the
   /// body of a form POST redirected to the host with `307` or `308`. The real server's response to that POST is
-  /// rendered at the app's origin, where its scripts can use the app's storage and IPC, before wry replaces it
+  /// rendered at the app's origin, where its scripts can use the app's storage and IPC, before funxbrowser replaces it
   /// with the local page. If the local response isn't a page, such as a download, the real server's page stays.
   /// So the host's server must answer every request except `GET /.well-known/assetlinks.json` with an empty-body
   /// error status such as `404` (error pages with a body are rendered too), optionally with
@@ -2585,7 +2585,7 @@ impl WebViewExtDarwin for WebView {
 #[cfg(target_os = "macos")]
 pub trait WebViewExtMacOS {
   /// Returns WKWebView handle
-  fn webview(&self) -> Retained<WryWebView>;
+  fn webview(&self) -> Retained<FunxbrowserWebView>;
   /// Returns WKWebView manager [(userContentController)](https://developer.apple.com/documentation/webkit/wkscriptmessagehandler/1396222-usercontentcontroller) handle
   fn manager(&self) -> Retained<WKUserContentController>;
   /// Returns NSWindow associated with the WKWebView webview
@@ -2604,7 +2604,7 @@ pub trait WebViewExtMacOS {
 
 #[cfg(target_os = "macos")]
 impl WebViewExtMacOS for WebView {
-  fn webview(&self) -> Retained<WryWebView> {
+  fn webview(&self) -> Retained<FunxbrowserWebView> {
     self.webview.webview.clone()
   }
 
@@ -2633,14 +2633,14 @@ impl WebViewExtMacOS for WebView {
 #[cfg(target_os = "ios")]
 pub trait WebViewExtIOS {
   /// Returns WKWebView handle
-  fn webview(&self) -> Retained<WryWebView>;
+  fn webview(&self) -> Retained<FunxbrowserWebView>;
   /// Returns WKWebView manager [(userContentController)](https://developer.apple.com/documentation/webkit/wkscriptmessagehandler/1396222-usercontentcontroller) handle
   fn manager(&self) -> Retained<WKUserContentController>;
 }
 
 #[cfg(target_os = "ios")]
 impl WebViewExtIOS for WebView {
-  fn webview(&self) -> Retained<WryWebView> {
+  fn webview(&self) -> Retained<FunxbrowserWebView> {
     self.webview.webview.clone()
   }
 

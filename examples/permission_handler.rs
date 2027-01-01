@@ -7,17 +7,17 @@
 //! Run:  cargo run --example permission_handler
 //! Then click the buttons and watch the terminal output.
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
+  use funxbrowser::{PermissionKind, PermissionResponse, WebViewBuilder};
   use tao::{
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoop},
     window::WindowBuilder,
   };
-  use wry::{PermissionKind, PermissionResponse, WebViewBuilder};
 
   let event_loop = EventLoop::new();
   let window = WindowBuilder::new()
@@ -51,8 +51,8 @@ fn main() -> wry::Result<()> {
     target_os = "android"
   )))]
   let _webview = {
+    use funxbrowser::WebViewBuilderExtUnix;
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox)?
   };

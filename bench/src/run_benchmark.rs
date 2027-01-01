@@ -19,15 +19,15 @@ fn get_all_benchmarks() -> Vec<(String, String)> {
   let target_triple = utils::get_target();
   vec![
     (
-      "wry_hello_world".into(),
+      "funxbrowser_hello_world".into(),
       format!("tests/target/{target_triple}/release/bench_hello_world{extension}"),
     ),
     (
-      "wry_custom_protocol".into(),
+      "funxbrowser_custom_protocol".into(),
       format!("tests/target/{target_triple}/release/bench_custom_protocol{extension}"),
     ),
     (
-      "wry_cpu_intensive".into(),
+      "funxbrowser_cpu_intensive".into(),
       format!("tests/target/{target_triple}/release/bench_cpu_intensive{extension}"),
     ),
   ]
@@ -151,9 +151,9 @@ fn rlib_size(target_dir: &std::path::Path, library: &str) -> Result<u64> {
 fn get_binary_sizes(target_dir: &Path) -> Result<HashMap<String, u64>> {
   let mut sizes = HashMap::<String, u64>::new();
 
-  let wry_size = rlib_size(target_dir, "wry")?;
-  println!("wry {} bytes", wry_size);
-  sizes.insert("wry_rlib".to_string(), wry_size);
+  let funxbrowser_size = rlib_size(target_dir, "funxbrowser")?;
+  println!("funxbrowser {} bytes", funxbrowser_size);
+  sizes.insert("funxbrowser_rlib".to_string(), funxbrowser_size);
 
   let tao_size = rlib_size(target_dir, "tao")?;
   println!("tao {} bytes", tao_size);
@@ -200,11 +200,11 @@ fn cargo_deps() -> HashMap<String, usize> {
       cmd.args(["--edges", "normal"]);
       cmd.args(["--prefix", "none"]);
       cmd.args(["--target", target]);
-      cmd.current_dir(&utils::wry_root_path());
+      cmd.current_dir(&utils::funxbrowser_root_path());
 
       let full_deps = cmd.output().expect("failed to run cargo tree").stdout;
       let full_deps = String::from_utf8(full_deps).expect("cargo tree output not utf-8");
-      let count = full_deps.lines().collect::<HashSet<_>>().len() - 1; // output includes wry itself
+      let count = full_deps.lines().collect::<HashSet<_>>().len() - 1; // output includes funxbrowser itself
 
       // set the count to the highest count seen for this OS
       let existing = results.entry(os.to_string()).or_default();
@@ -282,7 +282,7 @@ fn run_exec_time(target_dir: &Path) -> Result<HashMap<String, HashMap<String, f6
 }
 
 fn main() -> Result<()> {
-  println!("Starting wry benchmark");
+  println!("Starting funxbrowser benchmark");
 
   let target_dir = utils::target_dir();
   env::set_current_dir(utils::bench_root_path())?;

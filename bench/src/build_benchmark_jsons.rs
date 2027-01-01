@@ -13,12 +13,12 @@ fn main() {
   } else {
     "linux"
   };
-  let wry_data = &utils::wry_root_path()
+  let funxbrowser_data = &utils::funxbrowser_root_path()
     .join("gh-pages")
-    .join(format!("wry-data-{platform}.json"));
-  let wry_recent = &utils::wry_root_path()
+    .join(format!("funxbrowser-data-{platform}.json"));
+  let funxbrowser_recent = &utils::funxbrowser_root_path()
     .join("gh-pages")
-    .join(format!("wry-recent-{platform}.json"));
+    .join(format!("funxbrowser-recent-{platform}.json"));
 
   // current data
   let current_data_buffer = BufReader::new(
@@ -28,7 +28,7 @@ fn main() {
     serde_json::from_reader(current_data_buffer).expect("Unable to read current data buffer");
 
   // all data's
-  let all_data_buffer = BufReader::new(File::open(wry_data).expect("Unable to read all data file"));
+  let all_data_buffer = BufReader::new(File::open(funxbrowser_data).expect("Unable to read all data file"));
   let mut all_data: Vec<utils::BenchResult> =
     serde_json::from_reader(all_data_buffer).expect("Unable to read all data buffer");
 
@@ -44,14 +44,14 @@ fn main() {
 
   // write jsons
   utils::write_json(
-    wry_data,
+    funxbrowser_data,
     &serde_json::to_value(&all_data).expect("Unable to build final json (all)"),
   )
-  .unwrap_or_else(|_| panic!("Unable to write {}", wry_data.display()));
+  .unwrap_or_else(|_| panic!("Unable to write {}", funxbrowser_data.display()));
 
   utils::write_json(
-    wry_recent,
+    funxbrowser_recent,
     &serde_json::to_value(recent).expect("Unable to build final json (recent)"),
   )
-  .unwrap_or_else(|_| panic!("Unable to write {}", wry_recent.display()));
+  .unwrap_or_else(|_| panic!("Unable to write {}", funxbrowser_recent.display()));
 }

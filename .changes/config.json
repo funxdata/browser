@@ -1,5 +1,5 @@
 {
-  "gitSiteUrl": "https://github.com/tauri-apps/wry/",
+  "gitSiteUrl": "https://github.com/funxdata/browser/",
   "timeout": 3600000,
   "additionalBumpTypes": ["housekeeping"],
   "pkgManagers": {
@@ -64,7 +64,7 @@
     }
   },
   "packages": {
-    "wry": {
+    "funxbrowser": {
       "path": "./",
       "manager": "rust"
     }

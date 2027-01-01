@@ -10,7 +10,7 @@ Use the following format:
 
 ```md
 ---
-"wry": patch
+"funxbrowser": patch
 ---
 
 Change summary goes here

@@ -2,7 +2,7 @@ workspace = {}
 
 [package]
 name = "funxbrowser"
-version = "0.1.0"
+version = "0.2.0"
 authors = [
   "Tauri Programme within The Commons Conservancy",
   "funxdata",
@@ -17,12 +17,10 @@ documentation = "https://docs.rs/funxbrowser"
 categories = ["gui"]
 keywords = ["webview", "gui", "cef", "chromium", "desktop"]
 rust-version = "1.92"
-exclude = ["/.changes", "/.github", "/audits", "/wry-logo.svg", "/todo"]
+exclude = ["/.changes", "/.github", "/audits", "/funxbrowser-logo.svg", "/todo"]
 
 [lib]
-# Keep the crate name usable as `wry::...` so existing examples, tests and
-# downstream code keep working after renaming the published package.
-name = "wry"
+name = "funxbrowser"
 path = "src/lib.rs"
 
 [package.metadata.docs.rs]

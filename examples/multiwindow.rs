@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
+use funxbrowser::{WebView, WebViewBuilder, http::Request};
 use std::collections::HashMap;
 use tao::{
   event::{Event, WindowEvent},
   event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget},
   window::{Window, WindowBuilder, WindowId},
 };
-use wry::{WebView, WebViewBuilder, http::Request};
 
 enum UserEvent {
   CloseWindow(WindowId),
@@ -16,9 +16,9 @@ enum UserEvent {
   NewWindow,
 }
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
@@ -120,8 +120,8 @@ fn create_new_window(
     target_os = "android"
   )))]
   let webview = {
+    use funxbrowser::WebViewBuilderExtUnix;
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox).unwrap()
   };

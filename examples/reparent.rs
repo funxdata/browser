@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
+use funxbrowser::WebViewBuilder;
 use tao::{
   event::{ElementState, Event, KeyEvent, WindowEvent},
   event_loop::{ControlFlow, EventLoop},
   keyboard::Key,
   window::WindowBuilder,
 };
-use wry::WebViewBuilder;
 
 #[cfg(target_os = "macos")]
-use {objc2_app_kit::NSWindow, tao::platform::macos::WindowExtMacOS, wry::WebViewExtMacOS};
+use {funxbrowser::WebViewExtMacOS, objc2_app_kit::NSWindow, tao::platform::macos::WindowExtMacOS};
 #[cfg(target_os = "windows")]
-use {tao::platform::windows::WindowExtWindows, wry::WebViewExtWindows};
+use {funxbrowser::WebViewExtWindows, tao::platform::windows::WindowExtWindows};
 
 #[cfg(not(any(
   target_os = "windows",
@@ -28,13 +28,13 @@ use {tao::platform::windows::WindowExtWindows, wry::WebViewExtWindows};
   target_os = "android"
 )))]
 use {
+  funxbrowser::{WebViewBuilderExtUnix, WebViewExtUnix},
   tao::platform::unix::WindowExtUnix,
-  wry::{WebViewBuilderExtUnix, WebViewExtUnix},
 };
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   let event_loop = EventLoop::new();

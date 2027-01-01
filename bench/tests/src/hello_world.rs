@@ -10,10 +10,10 @@ struct MessageParameters {
   message: String,
 }
 
-fn main() -> wry::Result<()> {
+fn main() -> funxbrowser::Result<()> {
 
   #[cfg(target_os = "linux")]
-  if let Some(code) = wry::cef_execute_process() {
+  if let Some(code) = funxbrowser::cef_execute_process() {
     std::process::exit(code);
   }
   use tao::{
@@ -21,8 +21,8 @@ fn main() -> wry::Result<()> {
     event_loop::{ControlFlow, EventLoop},
     window::WindowBuilder,
   };
-  use wry::http::Request;
-  use wry::WebViewBuilder;
+  use funxbrowser::http::Request;
+  use funxbrowser::WebViewBuilder;
 
   let event_loop = EventLoop::new();
   let window = WindowBuilder::new().build(&event_loop).unwrap();
@@ -64,7 +64,7 @@ fn main() -> wry::Result<()> {
   )))]
   let _webview = {
     use tao::platform::unix::WindowExtUnix;
-    use wry::WebViewBuilderExtUnix;
+    use funxbrowser::WebViewBuilderExtUnix;
     let vbox = window.default_vbox().unwrap();
     builder.build_gtk(vbox)?
   };

@@ -6,7 +6,7 @@
 //!
 //! This backend replaces the previous WebKitGTK implementation. It embeds
 //! Chromium Embedded Framework (CEF) into X11 windows (using a GTK
-//! `EventBox` when created with `build_gtk`), and implements the wry API on
+//! `EventBox` when created with `build_gtk`), and implements the funxbrowser API on
 //! top of CEF's browser-process handlers.
 //!
 //! ## Lifecycle
@@ -16,7 +16,7 @@
 //! helper process exit immediately:
 //!
 //! ```no_run
-//! # use wry::cef_execute_process;
+//! # use funxbrowser::cef_execute_process;
 //! fn main() {
 //!   if let Some(code) = cef_execute_process() {
 //!     std::process::exit(code);
@@ -27,7 +27,7 @@
 //!
 //! Browser-process CEF initialization is performed lazily by the first
 //! [`WebViewBuilder`](crate::WebViewBuilder) build (or explicitly by calling
-//! [`cef_initialize`]). Since wry integrates with an external event loop
+//! [`cef_initialize`]). Since funxbrowser integrates with an external event loop
 //! (winit, tao, ...), `CefSettings.external_message_pump` is enabled and the
 //! application must call [`cef_do_message_loop_work`] periodically from its
 //! event loop (for example in `about_to_wait`).
@@ -60,7 +60,7 @@ use crate::{
   PageLoadEvent, PermissionKind, PermissionResponse, RGBA, Rect, Result, WebViewAttributes,
 };
 
-use self::ipc::{CommandLineOptions, WryApp, cef_string_from_userfree};
+use self::ipc::{CommandLineOptions, FunxbrowserApp, cef_string_from_userfree};
 use self::protocol::{ProtocolTable, revert_url, rewrite_url};
 
 static CEF_INITIALIZED: AtomicBool = AtomicBool::new(false);
@@ -75,10 +75,10 @@ thread_local! {
   static CEF_ARGS: RefCell<Option<cef::args::Args>> = const { RefCell::new(None) };
 }
 
-const DEFAULT_ROOT_CACHE_FILE: &str = "wry-cef";
+const DEFAULT_ROOT_CACHE_FILE: &str = "funxbrowser-cef";
 
 fn default_root_cache_dir() -> std::path::PathBuf {
-  if let Ok(path) = std::env::var("WRY_CEF_ROOT_CACHE_PATH") {
+  if let Ok(path) = std::env::var("FUNXBROWSER_CEF_ROOT_CACHE_PATH") {
     return std::path::PathBuf::from(path);
   }
   dirs::cache_dir()
@@ -87,7 +87,7 @@ fn default_root_cache_dir() -> std::path::PathBuf {
 }
 
 fn find_resources_dir() -> Option<std::path::PathBuf> {
-  if let Ok(path) = std::env::var("WRY_CEF_RESOURCES_PATH") {
+  if let Ok(path) = std::env::var("FUNXBROWSER_CEF_RESOURCES_PATH") {
     let path = std::path::PathBuf::from(path);
     if path.exists() {
       return Some(path);
@@ -113,7 +113,7 @@ pub fn cef_execute_process() -> Option<i32> {
   let hash = cef::api_hash(cef::sys::CEF_API_VERSION_LAST, 0);
   debug_assert!(!hash.is_null());
   let args = cef::args::Args::new();
-  let mut app = WryApp::new();
+  let mut app = FunxbrowserApp::new();
   let code = cef::execute_process(Some(args.as_main_args()), Some(&mut app), ptr::null_mut());
   if code == -1 { None } else { Some(code) }
 }
@@ -130,7 +130,7 @@ pub fn cef_initialize() -> Result<()> {
 /// Processes pending CEF work.
 ///
 /// Call this from your event loop (for example in winit's `about_to_wait`),
-/// ideally at least every 5-10ms. By default wry creates CEF with
+/// ideally at least every 5-10ms. By default funxbrowser creates CEF with
 /// `external_message_pump` enabled so CEF does not block your own event loop.
 #[cfg(chromium)]
 pub fn cef_do_message_loop_work() {
@@ -178,9 +178,9 @@ fn ensure_initialized() -> Result<()> {
 
   // The sandbox is disabled by default so the library works without installing
   // a setuid `chrome-sandbox` helper. Applications can opt out by setting
-  // WRY_CEF_NO_SANDBOX=0 when CEF was built with sandbox support enabled.
+  // FUNXBROWSER_CEF_NO_SANDBOX=0 when CEF was built with sandbox support enabled.
   let mut settings = Settings {
-    no_sandbox: if std::env::var("WRY_CEF_NO_SANDBOX").as_deref() == Ok("0") {
+    no_sandbox: if std::env::var("FUNXBROWSER_CEF_NO_SANDBOX").as_deref() == Ok("0") {
       0
     } else {
       1
@@ -202,7 +202,7 @@ fn ensure_initialized() -> Result<()> {
   }
 
   let args = cef::args::Args::new();
-  let mut app = WryApp::new();
+  let mut app = FunxbrowserApp::new();
   let ok = cef::initialize(
     Some(args.as_main_args()),
     Some(&settings),
@@ -498,7 +498,7 @@ fn build_extra_info(
 // ---------------------------------------------------------------------------
 
 cef::wrap_life_span_handler! {
-  struct WryLifeSpanHandler {
+  struct FunxbrowserLifeSpanHandler {
     state: Rc<ViewState>,
   }
   impl LifeSpanHandler {
@@ -598,7 +598,7 @@ cef::wrap_life_span_handler! {
 }
 
 cef::wrap_load_handler! {
-  struct WryLoadHandler {
+  struct FunxbrowserLoadHandler {
     state: Rc<ViewState>,
   }
   impl LoadHandler {
@@ -652,7 +652,7 @@ cef::wrap_load_handler! {
 }
 
 cef::wrap_display_handler! {
-  struct WryDisplayHandler {
+  struct FunxbrowserDisplayHandler {
     state: Rc<ViewState>,
   }
   impl DisplayHandler {
@@ -666,7 +666,7 @@ cef::wrap_display_handler! {
 }
 
 cef::wrap_permission_handler! {
-  struct WryPermissionHandler {
+  struct FunxbrowserPermissionHandler {
     state: Rc<ViewState>,
   }
   impl PermissionHandler {
@@ -865,7 +865,7 @@ fn permission_mask_response(
 }
 
 cef::wrap_download_handler! {
-  struct WryDownloadHandler {
+  struct FunxbrowserDownloadHandler {
     state: Rc<ViewState>,
   }
   impl DownloadHandler {
@@ -961,17 +961,17 @@ cef::wrap_download_handler! {
 }
 
 cef::wrap_client! {
-  struct WryClient {
+  struct FunxbrowserClient {
     state: Rc<ViewState>,
   }
   impl Client {
     fn life_span_handler(&self) -> Option<LifeSpanHandler> {
-      Some(WryLifeSpanHandler::new(self.state.clone()))
+      Some(FunxbrowserLifeSpanHandler::new(self.state.clone()))
     }
 
     fn load_handler(&self) -> Option<LoadHandler> {
       if self.state.on_page_load_handler.is_some() {
-        Some(WryLoadHandler::new(self.state.clone()))
+        Some(FunxbrowserLoadHandler::new(self.state.clone()))
       } else {
         None
       }
@@ -979,7 +979,7 @@ cef::wrap_client! {
 
     fn display_handler(&self) -> Option<DisplayHandler> {
       if self.state.document_title_changed_handler.is_some() {
-        Some(WryDisplayHandler::new(self.state.clone()))
+        Some(FunxbrowserDisplayHandler::new(self.state.clone()))
       } else {
         None
       }
@@ -987,7 +987,7 @@ cef::wrap_client! {
 
     fn permission_handler(&self) -> Option<PermissionHandler> {
       if self.state.permission_handler.is_some() {
-        Some(WryPermissionHandler::new(self.state.clone()))
+        Some(FunxbrowserPermissionHandler::new(self.state.clone()))
       } else {
         None
       }
@@ -997,14 +997,14 @@ cef::wrap_client! {
       if self.state.download_started_handler.borrow().is_some()
         || self.state.download_completed_handler.is_some()
       {
-        Some(WryDownloadHandler::new(self.state.clone()))
+        Some(FunxbrowserDownloadHandler::new(self.state.clone()))
       } else {
         None
       }
     }
 
     fn request_handler(&self) -> Option<RequestHandler> {
-      Some(WryRequestHandler::new(self.state.clone()))
+      Some(FunxbrowserRequestHandler::new(self.state.clone()))
     }
 
     fn on_process_message_received(
@@ -1067,7 +1067,7 @@ cef::wrap_client! {
 
 // The request handler lives in the protocol module because it owns the custom
 // protocol table.
-use self::protocol::WryRequestHandler;
+use self::protocol::FunxbrowserRequestHandler;
 
 // ---------------------------------------------------------------------------
 // Evaluation helpers
@@ -1543,7 +1543,7 @@ impl InnerWebView {
       &prepared.initialization_scripts,
     );
 
-    let mut client = WryClient::new(prepared.state.clone());
+    let mut client = FunxbrowserClient::new(prepared.state.clone());
     let mut request_context = prepared.request_context.clone();
 
     let browser = browser_host_create_browser_sync(
@@ -1636,7 +1636,7 @@ impl InnerWebView {
     let url = cookie_url(cookie);
     let cef_cookie = cookie_into_cef(cookie);
     let (tx, rx) = std::sync::mpsc::channel();
-    let mut callback = WrySetCookieCallback::new(tx);
+    let mut callback = FunxbrowserSetCookieCallback::new(tx);
     manager.set_cookie(
       Some(&CefString::from(url.as_str())),
       Some(&cef_cookie),
@@ -1657,7 +1657,7 @@ impl InnerWebView {
     let url = cookie_url(cookie);
     let name = cookie.name();
     let (tx, rx) = std::sync::mpsc::channel();
-    let mut callback = WryDeleteCookiesCallback::new(tx);
+    let mut callback = FunxbrowserDeleteCookiesCallback::new(tx);
     manager.delete_cookies(
       Some(&CefString::from(url.as_str())),
       Some(&CefString::from(name)),
@@ -1931,7 +1931,7 @@ cef::wrap_cookie_visitor! {
 }
 
 cef::wrap_set_cookie_callback! {
-  struct WrySetCookieCallback {
+  struct FunxbrowserSetCookieCallback {
     tx: std::sync::mpsc::Sender<bool>,
   }
   impl SetCookieCallback {
@@ -1942,7 +1942,7 @@ cef::wrap_set_cookie_callback! {
 }
 
 cef::wrap_delete_cookies_callback! {
-  struct WryDeleteCookiesCallback {
+  struct FunxbrowserDeleteCookiesCallback {
     tx: std::sync::mpsc::Sender<i32>,
   }
   impl DeleteCookiesCallback {

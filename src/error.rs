@@ -1,7 +1,7 @@
-/// Convenient type alias of Result type for wry.
+/// Convenient type alias of Result type for funxbrowser.
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// Errors returned by wry.
+/// Errors returned by funxbrowser.
 #[non_exhaustive]
 #[derive(thiserror::Error, Debug)]
 pub enum Error {
@@ -60,7 +60,7 @@ pub enum Error {
   CrossBeamRecvError(#[from] crossbeam_channel::RecvError),
   #[error("not on the main thread")]
   NotMainThread,
-  #[deprecated = "wry no longer returns this error"]
+  #[deprecated = "funxbrowser no longer returns this error"]
   #[error("Custom protocol task is invalid.")]
   CustomProtocolTaskInvalid,
   #[error(

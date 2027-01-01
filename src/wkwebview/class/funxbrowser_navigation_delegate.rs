@@ -17,7 +17,7 @@ use crate::wkwebview::ios::WKWebView::WKWebView;
 use objc2_web_kit::WKWebView;
 
 use crate::{
-  PageLoadEvent, WryWebView, url_from_webview,
+  FunxbrowserWebView, PageLoadEvent, url_from_webview,
   wkwebview::{
     download::{navigation_download_action, navigation_download_response},
     navigation::{
@@ -27,13 +27,13 @@ use crate::{
   },
 };
 
-use super::wry_download_delegate::WryDownloadDelegate;
+use super::funxbrowser_download_delegate::FunxbrowserDownloadDelegate;
 
-pub struct WryNavigationDelegateIvars {
+pub struct FunxbrowserNavigationDelegateIvars {
   pub pending_scripts: Arc<Mutex<Option<Vec<String>>>>,
   pub has_download_handler: bool,
   pub navigation_policy_function: Box<dyn Fn(String) -> bool>,
-  pub download_delegate: Option<Retained<WryDownloadDelegate>>,
+  pub download_delegate: Option<Retained<FunxbrowserDownloadDelegate>>,
   pub on_page_load_handler: Option<Box<dyn Fn(PageLoadEvent)>>,
   pub on_web_content_process_terminate_handler: Option<Box<dyn Fn()>>,
 }
@@ -41,12 +41,12 @@ pub struct WryNavigationDelegateIvars {
 define_class!(
   #[unsafe(super(NSObject))]
   #[thread_kind = MainThreadOnly]
-  #[ivars = WryNavigationDelegateIvars]
-  pub struct WryNavigationDelegate;
+  #[ivars = FunxbrowserNavigationDelegateIvars]
+  pub struct FunxbrowserNavigationDelegate;
 
-  unsafe impl NSObjectProtocol for WryNavigationDelegate {}
+  unsafe impl NSObjectProtocol for FunxbrowserNavigationDelegate {}
 
-  unsafe impl WKNavigationDelegate for WryNavigationDelegate {
+  unsafe impl WKNavigationDelegate for FunxbrowserNavigationDelegate {
     #[unsafe(method(webView:decidePolicyForNavigationAction:decisionHandler:))]
     fn navigation_policy(
       &self,
@@ -104,14 +104,14 @@ define_class!(
   }
 );
 
-impl WryNavigationDelegate {
+impl FunxbrowserNavigationDelegate {
   #[allow(clippy::too_many_arguments)]
   pub fn new(
-    webview: Retained<WryWebView>,
+    webview: Retained<FunxbrowserWebView>,
     pending_scripts: Arc<Mutex<Option<Vec<String>>>>,
     has_download_handler: bool,
     navigation_handler: Option<Box<dyn Fn(String) -> bool>>,
-    download_delegate: Option<Retained<WryDownloadDelegate>>,
+    download_delegate: Option<Retained<FunxbrowserDownloadDelegate>>,
     on_page_load_handler: Option<Box<dyn Fn(PageLoadEvent, String)>>,
     on_web_content_process_terminate_handler: Option<Box<dyn Fn()>>,
     mtm: MainThreadMarker,
@@ -141,16 +141,17 @@ impl WryNavigationDelegate {
         None
       };
 
-    let delegate = mtm
-      .alloc::<WryNavigationDelegate>()
-      .set_ivars(WryNavigationDelegateIvars {
-        pending_scripts,
-        navigation_policy_function,
-        has_download_handler,
-        download_delegate,
-        on_page_load_handler,
-        on_web_content_process_terminate_handler,
-      });
+    let delegate =
+      mtm
+        .alloc::<FunxbrowserNavigationDelegate>()
+        .set_ivars(FunxbrowserNavigationDelegateIvars {
+          pending_scripts,
+          navigation_policy_function,
+          has_download_handler,
+          download_delegate,
+          on_page_load_handler,
+          on_web_content_process_terminate_handler,
+        });
 
     unsafe { msg_send![super(delegate), init] }
   }

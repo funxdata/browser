@@ -12,7 +12,7 @@ use objc2_web_kit::{WKDownload, WKDownloadDelegate};
 
 use crate::wkwebview::download::{download_did_fail, download_did_finish, download_policy};
 
-pub struct WryDownloadDelegateIvars {
+pub struct FunxbrowserDownloadDelegateIvars {
   pub started: Option<RefCell<Box<dyn FnMut(String, &mut PathBuf) -> bool + 'static>>>,
   pub completed: Option<Rc<dyn Fn(String, Option<PathBuf>, bool) + 'static>>,
 }
@@ -20,12 +20,12 @@ pub struct WryDownloadDelegateIvars {
 define_class!(
   #[unsafe(super(NSObject))]
   #[thread_kind = MainThreadOnly]
-  #[ivars = WryDownloadDelegateIvars]
-  pub struct WryDownloadDelegate;
+  #[ivars = FunxbrowserDownloadDelegateIvars]
+  pub struct FunxbrowserDownloadDelegate;
 
-  unsafe impl NSObjectProtocol for WryDownloadDelegate {}
+  unsafe impl NSObjectProtocol for FunxbrowserDownloadDelegate {}
 
-  unsafe impl WKDownloadDelegate for WryDownloadDelegate {
+  unsafe impl WKDownloadDelegate for FunxbrowserDownloadDelegate {
     #[unsafe(method(download:decideDestinationUsingResponse:suggestedFilename:completionHandler:))]
     fn download_policy(
       &self,
@@ -49,18 +49,19 @@ define_class!(
   }
 );
 
-impl WryDownloadDelegate {
+impl FunxbrowserDownloadDelegate {
   pub fn new(
     download_started_handler: Option<Box<dyn FnMut(String, &mut PathBuf) -> bool + 'static>>,
     download_completed_handler: Option<Rc<dyn Fn(String, Option<PathBuf>, bool) + 'static>>,
     mtm: MainThreadMarker,
   ) -> Retained<Self> {
-    let delegate = mtm
-      .alloc::<WryDownloadDelegate>()
-      .set_ivars(WryDownloadDelegateIvars {
-        started: download_started_handler.map(|handler| RefCell::new(handler)),
-        completed: download_completed_handler,
-      });
+    let delegate =
+      mtm
+        .alloc::<FunxbrowserDownloadDelegate>()
+        .set_ivars(FunxbrowserDownloadDelegateIvars {
+          started: download_started_handler.map(|handler| RefCell::new(handler)),
+          completed: download_completed_handler,
+        });
 
     unsafe { msg_send![super(delegate), init] }
   }

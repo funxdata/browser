@@ -10,12 +10,13 @@ use crate::wkwebview::ios::WKWebView::WKWebView;
 use objc2_web_kit::WKWebView;
 
 use super::class::{
-  wry_download_delegate::WryDownloadDelegate, wry_navigation_delegate::WryNavigationDelegate,
+  funxbrowser_download_delegate::FunxbrowserDownloadDelegate,
+  funxbrowser_navigation_delegate::FunxbrowserNavigationDelegate,
 };
 
 // Download action handler
 pub(crate) fn navigation_download_action(
-  this: &WryNavigationDelegate,
+  this: &FunxbrowserNavigationDelegate,
   _webview: &WKWebView,
   _action: &WKNavigationAction,
   download: &WKDownload,
@@ -38,7 +39,7 @@ unsafe fn download_url(download: &WKDownload) -> Option<String> {
 
 // Download response handler
 pub(crate) fn navigation_download_response(
-  this: &WryNavigationDelegate,
+  this: &FunxbrowserNavigationDelegate,
   _webview: &WKWebView,
   _response: &WKNavigationResponse,
   download: &WKDownload,
@@ -52,7 +53,7 @@ pub(crate) fn navigation_download_response(
 }
 
 pub(crate) fn download_policy(
-  this: &WryDownloadDelegate,
+  this: &FunxbrowserDownloadDelegate,
   download: &WKDownload,
   _response: &NSURLResponse,
   suggested_filename: &NSString,
@@ -100,7 +101,7 @@ pub(crate) fn download_policy(
   }
 }
 
-pub(crate) fn download_did_finish(this: &WryDownloadDelegate, download: &WKDownload) {
+pub(crate) fn download_did_finish(this: &FunxbrowserDownloadDelegate, download: &WKDownload) {
   unsafe {
     let url = download_url(download).unwrap_or_default();
     if let Some(completed_fn) = this.ivars().completed.clone() {
@@ -110,7 +111,7 @@ pub(crate) fn download_did_finish(this: &WryDownloadDelegate, download: &WKDownl
 }
 
 pub(crate) fn download_did_fail(
-  this: &WryDownloadDelegate,
+  this: &FunxbrowserDownloadDelegate,
   download: &WKDownload,
   error: &NSError,
   _resume_data: &NSData,

@@ -32,18 +32,18 @@ fn main() {
       })
     }
 
-    println!("cargo:rerun-if-env-changed=WRY_ANDROID_PACKAGE");
-    println!("cargo:rerun-if-env-changed=WRY_ANDROID_LIBRARY");
-    println!("cargo:rerun-if-env-changed=WRY_ANDROID_KOTLIN_FILES_OUT_DIR");
+    println!("cargo:rerun-if-env-changed=FUNXBROWSER_ANDROID_PACKAGE");
+    println!("cargo:rerun-if-env-changed=FUNXBROWSER_ANDROID_LIBRARY");
+    println!("cargo:rerun-if-env-changed=FUNXBROWSER_ANDROID_KOTLIN_FILES_OUT_DIR");
 
-    if let Ok(kotlin_out_dir) = std::env::var("WRY_ANDROID_KOTLIN_FILES_OUT_DIR") {
-      let package = env_var("WRY_ANDROID_PACKAGE");
-      let library = env_var("WRY_ANDROID_LIBRARY");
+    if let Ok(kotlin_out_dir) = std::env::var("FUNXBROWSER_ANDROID_KOTLIN_FILES_OUT_DIR") {
+      let package = env_var("FUNXBROWSER_ANDROID_PACKAGE");
+      let library = env_var("FUNXBROWSER_ANDROID_LIBRARY");
 
       let kotlin_out_dir = PathBuf::from(&kotlin_out_dir)
         .canonicalize()
         .unwrap_or_else(move |_| {
-          panic!("Failed to canonicalize `WRY_ANDROID_KOTLIN_FILES_OUT_DIR` path {kotlin_out_dir}")
+          panic!("Failed to canonicalize `FUNXBROWSER_ANDROID_KOTLIN_FILES_OUT_DIR` path {kotlin_out_dir}")
         });
 
       let kotlin_files_path =
@@ -55,7 +55,7 @@ fn main() {
         let file = file.unwrap();
 
         let class_extension_env = format!(
-          "WRY_{}_CLASS_EXTENSION",
+          "FUNXBROWSER_{}_CLASS_EXTENSION",
           file
             .path()
             .file_stem()
@@ -64,7 +64,7 @@ fn main() {
             .to_uppercase()
         );
         let class_init_env = format!(
-          "WRY_{}_CLASS_INIT",
+          "FUNXBROWSER_{}_CLASS_INIT",
           file
             .path()
             .file_stem()

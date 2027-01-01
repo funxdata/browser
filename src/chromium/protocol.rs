@@ -5,7 +5,7 @@
 //! Custom protocol support for the Linux Chromium (CEF) backend.
 //!
 //! CEF only allows custom schemes that were registered through
-//! `CefApp::OnRegisterCustomSchemes` before initialization. wry registers custom
+//! `CefApp::OnRegisterCustomSchemes` before initialization. funxbrowser registers custom
 //! protocols dynamically per webview, so the backend reuses the same approach
 //! as the Windows WebView2 backend: `{scheme}://{rest}` is rewritten to
 //! `http://{scheme}.{rest}` and intercepted in the resource request handler.
@@ -45,7 +45,7 @@ pub(crate) fn rewrite_url(url: &str, protocols: &ProtocolTable) -> String {
 }
 
 /// Reverts `http://{protocol}...` back to `{protocol}://...` for URLs reported
-/// to wry callbacks.
+/// to funxbrowser callbacks.
 pub(crate) fn revert_url(url: &str, protocols: &ProtocolTable) -> String {
   for protocol in protocols.keys() {
     if crate::custom_protocol_workaround::is_work_around_uri(url, HTTP_SCHEME, protocol) {
@@ -56,7 +56,7 @@ pub(crate) fn revert_url(url: &str, protocols: &ProtocolTable) -> String {
 }
 
 /// Extracts an HTTP request from CEF and converts the workaround URL back into
-/// the custom protocol URL that wry handlers expect.
+/// the custom protocol URL that funxbrowser handlers expect.
 fn cef_request_to_http(
   request: Option<&mut Request>,
   protocol: &str,
@@ -109,7 +109,7 @@ fn cef_request_to_http(
 }
 
 cef::wrap_request_handler! {
-  pub(crate) struct WryRequestHandler {
+  pub(crate) struct FunxbrowserRequestHandler {
     pub(crate) state: Rc<ViewState>,
   }
   impl RequestHandler {
@@ -141,7 +141,7 @@ cef::wrap_request_handler! {
       _request_initiator: Option<&CefString>,
       _disable_default_handling: Option<&mut i32>,
     ) -> Option<ResourceRequestHandler> {
-      Some(WryResourceRequestHandler::new(
+      Some(FunxbrowserResourceRequestHandler::new(
         self.state.protocols.clone(),
         self.state.id.clone(),
         self.state.user_agent.clone(),
@@ -151,7 +151,7 @@ cef::wrap_request_handler! {
 }
 
 cef::wrap_resource_request_handler! {
-  struct WryResourceRequestHandler {
+  struct FunxbrowserResourceRequestHandler {
     protocols: Arc<ProtocolTable>,
     webview_id: String,
     user_agent: Option<String>,
@@ -186,7 +186,7 @@ cef::wrap_resource_request_handler! {
       let url = cef_string_from_userfree(request.url());
       for (protocol, handler) in self.protocols.iter() {
         if crate::custom_protocol_workaround::is_work_around_uri(&url, HTTP_SCHEME, protocol) {
-          return Some(WryProtocolResourceHandler::new(
+          return Some(FunxbrowserProtocolResourceHandler::new(
             handler.clone(),
             protocol.clone(),
             self.webview_id.clone(),
@@ -263,7 +263,7 @@ struct ProtocolState {
 }
 
 cef::wrap_resource_handler! {
-  struct WryProtocolResourceHandler {
+  struct FunxbrowserProtocolResourceHandler {
     handler: ProtocolHandler,
     protocol: String,
     webview_id: String,
@@ -484,14 +484,14 @@ mod tests {
 
   #[test]
   fn rewrites_registered_protocol_urls() {
-    let protocols = table(&["wry"]);
+    let protocols = table(&["funxbrowser"]);
     assert_eq!(
-      rewrite_url("wry://localhost/index.html", &protocols),
-      "http://wry.localhost/index.html"
+      rewrite_url("funxbrowser://localhost/index.html", &protocols),
+      "http://funxbrowser.localhost/index.html"
     );
     assert_eq!(
-      rewrite_url("wry://path/to/page", &protocols),
-      "http://wry.path/to/page"
+      rewrite_url("funxbrowser://path/to/page", &protocols),
+      "http://funxbrowser.path/to/page"
     );
     assert_eq!(
       rewrite_url("https://example.com/index.html", &protocols),
@@ -502,14 +502,14 @@ mod tests {
 
   #[test]
   fn reverts_work_around_urls() {
-    let protocols = table(&["wry"]);
+    let protocols = table(&["funxbrowser"]);
     assert_eq!(
-      revert_url("http://wry.localhost/index.html", &protocols),
-      "wry://localhost/index.html"
+      revert_url("http://funxbrowser.localhost/index.html", &protocols),
+      "funxbrowser://localhost/index.html"
     );
     assert_eq!(
-      revert_url("http://wry.path/to/page?q=1", &protocols),
-      "wry://path/to/page?q=1"
+      revert_url("http://funxbrowser.path/to/page?q=1", &protocols),
+      "funxbrowser://path/to/page?q=1"
     );
     assert_eq!(
       revert_url("https://example.com/", &protocols),
