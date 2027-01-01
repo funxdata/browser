@@ -1,6 +1,6 @@
 <p align="center"><img height="100" src="https://raw.githubusercontent.com/tauri-apps/wry/refs/heads/dev/.github/splash.png" alt="WRY Webview Rendering library" /></p>
 
-[![](https://img.shields.io/crates/v/wry?style=flat-square)](https://crates.io/crates/wry) [![](https://img.shields.io/docsrs/wry?style=flat-square)](https://docs.rs/wry/)
+[![](https://img.shields.io/crates/v/funxbrowser?style=flat-square)](https://crates.io/crates/funxbrowser) [![](https://img.shields.io/docsrs/funxbrowser?style=flat-square)](https://docs.rs/funxbrowser/)
 [![License](https://img.shields.io/badge/License-MIT%20or%20Apache%202-green.svg)](https://opencollective.com/tauri)
 [![Chat Server](https://img.shields.io/badge/chat-discord-7289da.svg)](https://discord.gg/SpmNs4S)
 [![website](https://img.shields.io/badge/website-tauri.app-purple.svg)](https://tauri.app)
@@ -10,8 +10,8 @@
 Wry is a cross-platform WebView rendering library.
 
 The webview requires a running event loop and a window type that implements [`HasWindowHandle`],
-or a gtk container widget if you need to support X11 and Wayland.
-You can use a windowing library like [`tao`] or [`winit`].
+or a gtk container widget (GTK 3) on Linux. On Linux wry uses Chromium Embedded Framework (CEF)
+and currently only supports X11. You can use a windowing library like [`tao`] or [`winit`].
 
 ### Examples
 
@@ -45,8 +45,8 @@ let mut app = App::default();
 event_loop.run_app(&mut app).unwrap();
 ```
 
-If you also want to support Wayland too, then we recommend you use [`WebViewBuilderExtUnix::build_gtk`] on Linux.
-See the following example using [`tao`]:
+On Linux you can also use [`WebViewBuilderExtUnix::build_gtk`] to embed the webview into a
+GTK 3 container. The following example uses [`tao`]:
 
 ```rust
 let event_loop = EventLoop::new();
@@ -96,7 +96,7 @@ let mut app = App::default();
 event_loop.run_app(&mut app).unwrap();
 ```
 
-If you want to support X11 and Wayland at the same time, we recommend using
+If you want to place the webview inside a GTK layout, you can use
 [`WebViewExtUnix::new_gtk`] or [`WebViewBuilderExtUnix::build_gtk`] with [`gtk::Fixed`].
 
 ```rust
@@ -128,10 +128,14 @@ Here is the underlying web engine each platform uses, and some dependencies you 
 
 #### Linux
 
-[WebKitGTK](https://webkitgtk.org/) is used to provide webviews on Linux which requires GTK,
-so if the windowing library doesn't support GTK (as in [`winit`])
-you'll need to call [`gtk::init`] before creating the webview and then call [`gtk::main_iteration_do`] alongside
-your windowing library event loop.
+On Linux wry uses Chromium Embedded Framework (CEF) to provide webviews. `cef-dll-sys`
+downloads and builds CEF during the build (set `CEF_PATH` to use a pre-downloaded CEF
+distribution). Applications must call `wry::cef_execute_process()` at the start of `main`
+and exit when it returns `Some(code)`. CEF is initialized lazily when the first webview is
+created; wry drives CEF's external message pump through a GLib timeout, so GLib/GTK based
+event loops (such as `tao`'s or `gtk::main_iteration_do`) work automatically. Other event
+loops must call `wry::cef_do_message_loop_work()` periodically. Only X11 window handles are
+supported for now. `build_gtk` requires GTK 3 and `gtk::init` before creating a webview.
 
 ```rust
 #[derive(Default)]
@@ -171,19 +175,19 @@ event_loop.run_app(&mut app).unwrap();
 ###### Arch Linux / Manjaro:
 
 ```bash
-sudo pacman -S webkit2gtk-4.1
+sudo pacman -S gtk3 cmake ninja base-devel
 ```
 
 ###### Debian / Ubuntu:
 
 ```bash
-sudo apt install libwebkit2gtk-4.1-dev
+sudo apt install libgtk-3-dev cmake ninja-build g++
 ```
 
 ###### Fedora
 
 ```bash
-sudo dnf install gtk3-devel webkit2gtk4.1-devel
+sudo dnf install gtk3-devel cmake ninja-build gcc-c++
 ```
 
 ###### Nix & NixOS
@@ -196,7 +200,9 @@ let
    pkgs = import (fetchTarball("channel:nixpkgs-unstable")) { };
    packages = with pkgs; [
      pkg-config
-     webkitgtk_4_1
+     gtk3
+     cmake
+     ninja
    ];
  in
  pkgs.mkShell {
@@ -215,7 +221,9 @@ nix-shell shell.nix
 
 (specifications->manifest
   '("pkg-config"                ; Helper tool used when compiling
-    "webkitgtk"                 ; Web content engine fot GTK+
+    "gtk+@3"                    ; GTK 3 for the optional GTK container integration
+    "cmake"
+    "ninja"
  ))
 ```
 
@@ -275,15 +283,17 @@ For more information, check out [MOBILE.md](https://github.com/tauri-apps/wry/bl
 Wry uses a set of feature flags to toggle several advanced features.
 
 - `os-webview` (default): Enables the default WebView framework on the platform. This must be enabled
-  for the crate to work. This feature was added in preparation of other ports like cef and servo.
-- `x11` (default): Enables x11 support and dependencies on Linux.
+  for the crate to work. On Linux this enables the Chromium Embedded Framework (CEF) backend.
+- `x11` (default): Enables X11 support and tao's x11 feature. The Linux Chromium backend
+  currently requires X11.
 - `serde`: Enables `dpi`'s `serde` feature.
 - `devtools`: Enables devtools on release builds. Devtools are always enabled in debug builds.
   On **macOS**, enabling devtools, requires calling private APIs so you should not enable this flag in release
   build if your app needs to publish to App Store.
 - `mac-proxy`: Enables `WebViewBuilder::with_proxy_config` on macOS.
-- `linux-body`: Enables body support of custom protocol request on Linux. Requires
-  WebKit2GTK v2.40 or above.
+- `linux-body`: Kept for backwards compatibility. The Linux Chromium (CEF) backend always
+  supports request bodies in custom protocols.
+- `linux-cef`: Alias enabling `os-webview` (the Linux Chromium/CEF backend).
 - `tracing`: enables [`tracing`] for `evaluate_script`, `ipc_handler`, and `custom_protocols`.
 
 ### Partners

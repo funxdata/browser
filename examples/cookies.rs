@@ -10,6 +10,10 @@ use tao::{
 use wry::WebViewBuilder;
 
 fn main() -> wry::Result<()> {
+  #[cfg(target_os = "linux")]
+  if let Some(code) = wry::cef_execute_process() {
+    std::process::exit(code);
+  }
   let event_loop = EventLoop::new();
   let window = WindowBuilder::new().build(&event_loop).unwrap();
 

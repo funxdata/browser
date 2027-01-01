@@ -37,11 +37,13 @@ jobs:
         with:
           targets: ${{ matrix.platform.target }}
 
-      - name: install webkit2gtk (ubuntu only)
+      - name: install gtk3 and CEF build deps (ubuntu only)
         if: contains(matrix.platform.target, 'gnu')
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev
+          sudo apt-get install -y libgtk-3-dev libx11-dev cmake ninja-build g++ \
+            libnss3 libatk-bridge2.0-0 libcups2 libxcomposite1 libxdamage1 \
+            libxrandr2 libgbm1
 
       - name: install webview2 (windows only)
         if: contains(matrix.platform.target, 'windows')
@@ -88,10 +90,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: install nightly
         uses: dtolnay/rust-toolchain@nightly
-      - name: install webkit2gtk
+      - name: install gtk3 and CEF build deps
         run: |
           sudo apt-get update -y -q
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev libx11-dev cmake ninja-build g++
       - name: Run cargo doc with each targets
         env:
           DOCS_RS: true

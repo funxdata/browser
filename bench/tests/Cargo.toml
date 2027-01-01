@@ -7,7 +7,7 @@ description = "A very simple WRY Appplication"
 edition = "2018"
 
 [dependencies]
-wry = { path = "../../" }
+funxbrowser = { path = "../../" }
 serde = { version = "1.0", features = ["derive"] }
 tao = "0.38"
 

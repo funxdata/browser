@@ -246,6 +246,10 @@ impl ApplicationHandler for State {
 }
 
 fn main() {
+  #[cfg(target_os = "linux")]
+  if let Some(code) = wry::cef_execute_process() {
+    std::process::exit(code);
+  }
   #[cfg(any(
     target_os = "linux",
     target_os = "dragonfly",

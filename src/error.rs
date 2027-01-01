@@ -5,21 +5,21 @@ pub type Result<T> = std::result::Result<T, Error>;
 #[non_exhaustive]
 #[derive(thiserror::Error, Debug)]
 pub enum Error {
-  #[cfg(gtk)]
+  #[cfg(chromium)]
   #[error(transparent)]
   GlibError(#[from] gtk::glib::Error),
-  #[cfg(gtk)]
+  #[cfg(chromium)]
   #[error(transparent)]
   GlibBoolError(#[from] gtk::glib::BoolError),
-  #[cfg(gtk)]
-  #[error("Fail to fetch security manager")]
-  MissingManager,
-  #[cfg(gtk)]
+  #[cfg(chromium)]
   #[error("Couldn't find X11 Display")]
   X11DisplayNotFound,
-  #[cfg(all(gtk, feature = "x11"))]
+  #[cfg(chromium)]
   #[error(transparent)]
   XlibError(#[from] x11_dl::error::OpenError),
+  #[cfg(chromium)]
+  #[error("CEF error: {0}")]
+  CefError(String),
   #[error("Failed to initialize the script")]
   InitScriptError,
   #[error("Bad RPC request: {0} ((1))")]

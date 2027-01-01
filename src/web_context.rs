@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
-#[cfg(gtk)]
-use crate::webkitgtk::WebContextImpl;
+#[cfg(chromium)]
+use crate::chromium::WebContextImpl;
 
 use std::{
   collections::HashSet,
@@ -50,7 +50,7 @@ impl WebContext {
     }
   }
 
-  #[cfg(gtk)]
+  #[cfg(chromium)]
   pub(crate) fn new_ephemeral() -> Self {
     Self {
       os: WebContextImpl::new_ephemeral(),
@@ -99,11 +99,11 @@ impl Default for WebContext {
   }
 }
 
-#[cfg(not(gtk))]
+#[cfg(not(chromium))]
 #[derive(Debug)]
 pub(crate) struct WebContextImpl;
 
-#[cfg(not(gtk))]
+#[cfg(not(chromium))]
 impl WebContextImpl {
   fn new(_: Option<&Path>) -> Self {
     Self

@@ -13,7 +13,7 @@ pub enum PermissionKind {
   /// ## Platform-specific
   ///
   /// - **Windows**: Supported via `COREWEBVIEW2_PERMISSION_KIND_GEOLOCATION`.
-  /// - **Linux**: Supported via `GeolocationPermissionRequest`.
+  /// - **Linux**: Supported via CEF's `PermissionHandler`.
   /// - **Android**: Supported via `WebChromeClient.onGeolocationPermissionsShowPrompt`.
   /// - **macOS / iOS**: Not yet supported by platform backends.
   Geolocation,
@@ -22,7 +22,7 @@ pub enum PermissionKind {
   /// ## Platform-specific
   ///
   /// - **Windows**: Supported via `COREWEBVIEW2_PERMISSION_KIND_NOTIFICATIONS`.
-  /// - **Linux**: Supported via `NotificationPermissionRequest`.
+  /// - **Linux**: Supported via CEF's `PermissionHandler`.
   /// - **macOS / Android / iOS**: Not yet supported by platform backends.
   Notifications,
   /// Clipboard read permission.
@@ -30,7 +30,8 @@ pub enum PermissionKind {
   /// ## Platform-specific
   ///
   /// - **Windows**: Supported via `COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ`.
-  /// - **macOS / Linux / Android / iOS**: Not yet supported by platform backends.
+  /// - **Linux**: Supported via CEF's `PermissionHandler`.
+  /// - **macOS / Android / iOS**: Not yet supported by platform backends.
   ClipboardRead,
   /// Display capture permission (for getDisplayMedia).
   DisplayCapture,
@@ -61,20 +62,22 @@ pub enum PermissionKind {
   /// ## Platform-specific
   ///
   /// - **Windows**: Supported via `COREWEBVIEW2_PERMISSION_KIND_LOCAL_FONTS`.
-  /// - **macOS / Linux / Android / iOS**: Not yet supported by platform backends.
+  /// - **Linux**: Supported via CEF's `PermissionHandler`.
+  /// - **macOS / Android / iOS**: Not yet supported by platform backends.
   LocalFonts,
   /// Window management permission.
   ///
   /// ## Platform-specific
   ///
   /// - **Windows**: Supported via `COREWEBVIEW2_PERMISSION_KIND_WINDOW_MANAGEMENT`.
-  /// - **macOS / Linux / Android / iOS**: Not yet supported by platform backends.
+  /// - **Linux**: Supported via CEF's `PermissionHandler`.
+  /// - **macOS / Android / iOS**: Not yet supported by platform backends.
   WindowManagement,
   /// Pointer lock permission.
   ///
   /// ## Platform-specific
   ///
-  /// - **Linux**: Supported via `PointerLockPermissionRequest`.
+  /// - **Linux**: Supported via CEF's `PermissionHandler`.
   /// - **Windows / macOS / Android / iOS**: Not yet supported by platform backends.
   PointerLock,
   /// Automatic downloads permission (multiple downloads without user interaction).
@@ -82,14 +85,16 @@ pub enum PermissionKind {
   /// ## Platform-specific
   ///
   /// - **Windows**: Supported via `COREWEBVIEW2_PERMISSION_KIND_MULTIPLE_AUTOMATIC_DOWNLOADS`.
-  /// - **macOS / Linux / Android / iOS**: Not yet supported by platform backends.
+  /// - **Linux**: Supported via CEF's `PermissionHandler`.
+  /// - **macOS / Android / iOS**: Not yet supported by platform backends.
   AutomaticDownloads,
   /// File system access permission (read/write via File System Access API).
   ///
   /// ## Platform-specific
   ///
   /// - **Windows**: Supported via `COREWEBVIEW2_PERMISSION_KIND_FILE_READ_WRITE`.
-  /// - **macOS / Linux / Android / iOS**: Not yet supported by platform backends.
+  /// - **Linux**: Supported via CEF's `PermissionHandler`.
+  /// - **macOS / Android / iOS**: Not yet supported by platform backends.
   FileSystemAccess,
   /// Media autoplay permission.
   ///
@@ -145,7 +150,8 @@ pub enum PermissionResponse {
   ///
   /// - **Windows / macOS / Android**: The default behavior is to continue the
   ///   platform or browser permission flow.
-  /// - **Linux**: The default behavior is [`Self::Deny`]
+  /// - **Linux**: The default behavior lets CEF use its default handling (no prompt in Alloy style,
+  ///   which effectively denies the request).
   #[default]
   Default,
 }

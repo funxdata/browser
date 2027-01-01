@@ -4,7 +4,7 @@
 
 //! <p align="center"><img height="100" src="https://raw.githubusercontent.com/tauri-apps/wry/refs/heads/dev/.github/splash.png" alt="WRY Webview Rendering library" /></p>
 //!
-//! [![](https://img.shields.io/crates/v/wry?style=flat-square)](https://crates.io/crates/wry) [![](https://img.shields.io/docsrs/wry?style=flat-square)](https://docs.rs/wry/)
+//! [![](https://img.shields.io/crates/v/funxbrowser?style=flat-square)](https://crates.io/crates/funxbrowser) [![](https://img.shields.io/docsrs/funxbrowser?style=flat-square)](https://docs.rs/funxbrowser/)
 //! [![License](https://img.shields.io/badge/License-MIT%20or%20Apache%202-green.svg)](https://opencollective.com/tauri)
 //! [![Chat Server](https://img.shields.io/badge/chat-discord-7289da.svg)](https://discord.gg/SpmNs4S)
 //! [![website](https://img.shields.io/badge/website-tauri.app-purple.svg)](https://tauri.app)
@@ -14,8 +14,8 @@
 //! Wry is a cross-platform WebView rendering library.
 //!
 //! The webview requires a running event loop and a window type that implements [`HasWindowHandle`],
-//! or a gtk container widget if you need to support X11 and Wayland.
-//! You can use a windowing library like [`tao`] or [`winit`].
+//! or a gtk container widget (GTK 3) on Linux. On Linux wry uses Chromium Embedded Framework (CEF)
+//! and currently only supports X11. You can use a windowing library like [`tao`] or [`winit`].
 //!
 //! ## Examples
 //!
@@ -51,8 +51,8 @@
 //! event_loop.run_app(&mut app).unwrap();
 //! ```
 //!
-//! If you also want to support Wayland too, then we recommend you use [`WebViewBuilderExtUnix::build_gtk`] on Linux.
-//! See the following example using [`tao`]:
+//! On Linux you can also use [`WebViewBuilderExtUnix::build_gtk`] to embed the webview into a
+//! GTK 3 container. The following example uses [`tao`]:
 //!
 //! ```no_run
 //! # use wry::WebViewBuilder;
@@ -110,7 +110,7 @@
 //! event_loop.run_app(&mut app).unwrap();
 //! ```
 //!
-//! If you want to support X11 and Wayland at the same time, we recommend using
+//! If you want to place the webview inside a GTK layout, you can use
 //! [`WebViewExtUnix::new_gtk`] or [`WebViewBuilderExtUnix::build_gtk`] with [`gtk::Fixed`].
 //!
 //! ```no_run
@@ -149,10 +149,14 @@
 //!
 //! ### Linux
 //!
-//! [WebKitGTK](https://webkitgtk.org/) is used to provide webviews on Linux which requires GTK,
-//! so if the windowing library doesn't support GTK (as in [`winit`])
-//! you'll need to call [`gtk::init`] before creating the webview and then call [`gtk::main_iteration_do`] alongside
-//! your windowing library event loop.
+//! On Linux wry uses Chromium Embedded Framework (CEF) to provide webviews. `cef-dll-sys`
+//! downloads and builds CEF during the build (set `CEF_PATH` to use a pre-downloaded CEF
+//! distribution). Applications must call `wry::cef_execute_process()` at the start of `main`
+//! and exit when it returns `Some(code)`. CEF is initialized lazily when the first webview is
+//! created; wry drives CEF's external message pump through a GLib timeout, so GLib/GTK based
+//! event loops (such as `tao`'s or `gtk::main_iteration_do`) work automatically. Other event
+//! loops must call `wry::cef_do_message_loop_work()` periodically. Only X11 window handles are
+//! supported for now. `build_gtk` requires GTK 3 and `gtk::init` before creating a webview.
 //!
 //! ```no_run
 //! # use wry::{WebView, WebViewBuilder};
@@ -194,19 +198,19 @@
 //! ##### Arch Linux / Manjaro:
 //!
 //! ```bash
-//! sudo pacman -S webkit2gtk-4.1
+//! sudo pacman -S gtk3 cmake ninja base-devel
 //! ```
 //!
 //! ##### Debian / Ubuntu:
 //!
 //! ```bash
-//! sudo apt install libwebkit2gtk-4.1-dev
+//! sudo apt install libgtk-3-dev cmake ninja-build g++
 //! ```
 //!
 //! ##### Fedora
 //!
 //! ```bash
-//! sudo dnf install gtk3-devel webkit2gtk4.1-devel
+//! sudo dnf install gtk3-devel cmake ninja-build gcc-c++
 //! ```
 //!
 //! ##### Nix & NixOS
@@ -219,7 +223,9 @@
 //!    pkgs = import (fetchTarball("channel:nixpkgs-unstable")) { };
 //!    packages = with pkgs; [
 //!      pkg-config
-//!      webkitgtk_4_1
+//!      gtk3
+//!      cmake
+//!      ninja
 //!    ];
 //!  in
 //!  pkgs.mkShell {
@@ -238,7 +244,9 @@
 //!
 //! (specifications->manifest
 //!   '("pkg-config"                ; Helper tool used when compiling
-//!     "webkitgtk"                 ; Web content engine fot GTK+
+//!     "gtk+@3"                    ; GTK 3 for the optional GTK container integration
+//!     "cmake"
+//!     "ninja"
 //!  ))
 //! ```
 //!
@@ -298,15 +306,17 @@
 //! Wry uses a set of feature flags to toggle several advanced features.
 //!
 //! - `os-webview` (default): Enables the default WebView framework on the platform. This must be enabled
-//!   for the crate to work. This feature was added in preparation of other ports like cef and servo.
-//! - `x11` (default): Enables x11 support and dependencies on Linux.
+//!   for the crate to work. On Linux this enables the Chromium Embedded Framework (CEF) backend.
+//! - `x11` (default): Enables X11 support and tao's x11 feature. The Linux Chromium backend
+//!   currently requires X11.
 //! - `serde`: Enables `dpi`'s `serde` feature.
 //! - `devtools`: Enables devtools on release builds. Devtools are always enabled in debug builds.
 //!   On **macOS**, enabling devtools, requires calling private APIs so you should not enable this flag in release
 //!   build if your app needs to publish to App Store.
 //! - `mac-proxy`: Enables `WebViewBuilder::with_proxy_config` on macOS.
-//! - `linux-body`: Enables body support of custom protocol request on Linux. Requires
-//!   WebKit2GTK v2.40 or above.
+//! - `linux-body`: Kept for backwards compatibility. The Linux Chromium (CEF) backend always
+//!   supports request bodies in custom protocols.
+//! - `linux-cef`: Alias enabling `os-webview` (the Linux Chromium/CEF backend).
 //! - `tracing`: enables [`tracing`] for `evaluate_script`, `ipc_handler`, and `custom_protocols`.
 //!
 //! ## Partners
@@ -342,7 +352,7 @@
 // #[macro_use]
 // extern crate objc;
 
-#[cfg(any(target_os = "windows", target_os = "android", test))]
+#[cfg(any(target_os = "windows", target_os = "android", chromium, test))]
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod custom_protocol_workaround;
 mod error;
@@ -368,13 +378,18 @@ pub use android::JniHandle;
 #[cfg(target_os = "android")]
 use android::*;
 
-#[cfg(gtk)]
-pub(crate) mod webkitgtk;
+#[cfg(chromium)]
+pub(crate) mod chromium;
+/// Re-exported [cef](https://docs.rs/cef/latest/cef/) crate used by the Linux Chromium backend.
+#[cfg(chromium)]
+pub use cef;
+#[cfg(chromium)]
+use chromium::*;
+#[cfg(chromium)]
+pub use chromium::{cef_do_message_loop_work, cef_execute_process, cef_initialize, cef_shutdown};
 /// Re-exported [raw-window-handle](https://docs.rs/raw-window-handle/latest/raw_window_handle/) crate.
 pub use raw_window_handle;
 use raw_window_handle::HasWindowHandle;
-#[cfg(gtk)]
-use webkitgtk::*;
 
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 use objc2::rc::Retained;
@@ -464,19 +479,13 @@ pub enum NewWindowResponse {
   ///
   /// ## Platform-specific:
   ///
-  /// **Linux**: The webview must be related to the caller webview. See [`WebViewBuilderExtUnix::with_related_view`].
+  /// **Linux**: Not supported by the Chromium (CEF) backend; treated as [`NewWindowResponse::Deny`].
   /// **Windows**: The webview must use the same environment as the caller webview. See [`WebViewBuilderExtWindows::with_environment`].
   /// **macOS**: The webview must use the same configuration as the caller webview. See [`WebViewBuilderExtMacos::with_webview_configuration`].
   #[cfg(not(any(target_os = "android", target_os = "ios")))]
   Create {
-    #[cfg(any(
-      target_os = "linux",
-      target_os = "dragonfly",
-      target_os = "freebsd",
-      target_os = "netbsd",
-      target_os = "openbsd",
-    ))]
-    webview: webkit2gtk::WebView,
+    #[cfg(chromium)]
+    webview: cef::Browser,
     #[cfg(windows)]
     webview: ICoreWebView2,
     #[cfg(target_os = "macos")]
@@ -487,19 +496,12 @@ pub enum NewWindowResponse {
 }
 
 /// Information about the webview that initiated a new window request.
-#[derive(Debug)]
 pub struct NewWindowOpener {
   /// The instance of the webview that initiated the new window request.
   ///
   /// This must be set as the related view of the new webview. See [`WebViewBuilderExtUnix::with_related_view`].
-  #[cfg(any(
-    target_os = "linux",
-    target_os = "dragonfly",
-    target_os = "freebsd",
-    target_os = "netbsd",
-    target_os = "openbsd",
-  ))]
-  pub webview: webkit2gtk::WebView,
+  #[cfg(chromium)]
+  pub webview: cef::Browser,
   /// The instance of the webview that initiated the new window request.
   #[cfg(windows)]
   pub webview: ICoreWebView2,
@@ -516,6 +518,12 @@ pub struct NewWindowOpener {
   /// This **MUST** be used when creating the target webview. See [`WebViewBuilderExtMacos::with_webview_configuration`].
   #[cfg(target_os = "macos")]
   pub target_configuration: Retained<objc2_web_kit::WKWebViewConfiguration>,
+}
+
+impl std::fmt::Debug for NewWindowOpener {
+  fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    f.debug_struct("NewWindowOpener").finish_non_exhaustive()
+  }
 }
 
 /// Window features of a window requested to open.
@@ -633,8 +641,8 @@ struct WebViewAttributes<'a> {
   /// if you wish to send requests with native `fetch` and `XmlHttpRequest` APIs. Here are the
   /// different Origin headers across platforms:
   ///
-  /// - macOS, iOS and Linux: `<scheme_name>://<path>` (so it will be `wry://path/to/page`).
-  /// - Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
+  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `wry://path/to/page`).
+  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
   ///
   /// # Reading assets on mobile
   ///
@@ -663,6 +671,7 @@ struct WebViewAttributes<'a> {
   ///   since we replace the drag drop handler of WebView 2 on Windows.
   ///   `handler`'s return value is ignored on Windows.
   /// - **Android / iOS:** Unsupported.
+  /// - **Linux (Chromium/CEF):** Not supported yet; the handler is ignored.
   pub drag_drop_handler: Option<Box<dyn Fn(DragDropEvent) -> bool>>,
 
   /// A navigation handler to decide if incoming url is allowed to navigate.
@@ -709,9 +718,8 @@ struct WebViewAttributes<'a> {
   ///
   /// ## Platform-specific
   ///
-  /// - **Linux**: The page can copy, cut and paste with `document.execCommand()` without a user
-  ///   gesture, and read the clipboard with `navigator.clipboard` in response to one. By default, it
-  ///   can only copy and cut, and only in response to a user gesture.
+  /// - **Linux (Chromium/CEF)**: Currently ignored. Use [`Self::with_permission_handler`] with
+  ///   [`PermissionKind::ClipboardRead`] to control clipboard access instead.
   /// - **Windows**: The page can read the clipboard with `navigator.clipboard.read()` and
   ///   `navigator.clipboard.readText()` without WebView2's permission prompt. `document.execCommand()`
   ///   isn't affected.
@@ -729,6 +737,7 @@ struct WebViewAttributes<'a> {
   ///
   /// - macOS: This will call private functions on **macOS**. It is enabled in **debug** builds,
   ///   but requires `devtools` feature flag to actually enable it in **release** builds.
+  /// - Linux (Chromium/CEF): Opening devtools uses CEF's default devtools window.
   /// - Android: Open `chrome://inspect/#devices` in Chrome to get the devtools window. Wry's `WebView` devtools API isn't supported on Android.
   /// - iOS: Open Safari > Develop > [Your Device Name] > [Your WebView] to get the devtools window.
   pub devtools: bool,
@@ -820,7 +829,7 @@ struct WebViewAttributes<'a> {
   ///
   /// - **Windows**: Fully supported via WebView2's PermissionRequested event.
   /// - **macOS / iOS**: Fully supported via WKUIDelegate's requestMediaCapturePermission.
-  /// - **Linux**: Fully supported via WebKitGTK's permission-request signal.
+  /// - **Linux**: Supported via CEF's `PermissionHandler` (media, geolocation, notifications, clipboard, MIDI, sensors and more).
   /// - **Android**: Supported via JNI bridge for geolocation, microphone, camera,
   ///   protected media, and MIDI requests. Android runtime permissions may still
   ///   trigger native OS prompts before access is granted.
@@ -1072,8 +1081,8 @@ impl<'a> WebViewBuilder<'a> {
   /// if you wish to send requests with native `fetch` and `XmlHttpRequest` APIs. Here are the
   /// different Origin headers across platforms:
   ///
-  /// - macOS, iOS and Linux: `<scheme_name>://<path>` (so it will be `wry://path/to/page).
-  /// - Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
+  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `wry://path/to/page`).
+  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
   ///
   /// # Reading assets on mobile
   ///
@@ -1094,12 +1103,12 @@ impl<'a> WebViewBuilder<'a> {
       target_os = "netbsd",
       target_os = "openbsd",
     ))]
-    if let Some(context) = &mut self.attrs.context {
-      if context.is_custom_protocol_registered(&name) {
-        let err = Err(crate::Error::DuplicateCustomProtocol(name));
-        self.error = self.error.and(err);
-        return self;
-      }
+    if let Some(context) = &mut self.attrs.context
+      && context.is_custom_protocol_registered(&name)
+    {
+      let err = Err(crate::Error::DuplicateCustomProtocol(name));
+      self.error = self.error.and(err);
+      return self;
     }
 
     if self.attrs.custom_protocols.contains_key(&name) {
@@ -1129,8 +1138,8 @@ impl<'a> WebViewBuilder<'a> {
   /// if you wish to send requests with native `fetch` and `XmlHttpRequest` APIs. Here are the
   /// different Origin headers across platforms:
   ///
-  /// - macOS, iOS and Linux: `<scheme_name>://<path>` (so it will be `wry://path/to/page).
-  /// - Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
+  /// - macOS and iOS: `<scheme_name>://<path>` (so it will be `wry://path/to/page`).
+  /// - Linux (Chromium/CEF), Windows and Android: `http://<scheme_name>.<path>` by default (so it will be `http://wry.path/to/page`). To use `https` instead of `http`, use [`WebViewBuilderExtWindows::with_https_scheme`] and [`WebViewBuilderExtAndroid::with_https_scheme`]. On Android, a protocol mapped to a host with [`WebViewBuilderExtAndroid::with_custom_protocol_host`] uses `https://<host>/<path>` instead.
   ///
   /// # Examples
   ///
@@ -1158,12 +1167,12 @@ impl<'a> WebViewBuilder<'a> {
       target_os = "netbsd",
       target_os = "openbsd",
     ))]
-    if let Some(context) = &mut self.attrs.context {
-      if context.is_custom_protocol_registered(&name) {
-        let err = Err(crate::Error::DuplicateCustomProtocol(name));
-        self.error = self.error.and(err);
-        return self;
-      }
+    if let Some(context) = &mut self.attrs.context
+      && context.is_custom_protocol_registered(&name)
+    {
+      let err = Err(crate::Error::DuplicateCustomProtocol(name));
+      self.error = self.error.and(err);
+      return self;
     }
 
     if self.attrs.custom_protocols.contains_key(&name) {
@@ -1181,9 +1190,10 @@ impl<'a> WebViewBuilder<'a> {
   ///
   /// ## Platform-specific
   ///
-  /// - **Linux**: The request URL is not supported on iframes and the main frame URL is used instead.
+  /// - **Linux (Chromium/CEF)**: Requests use the URL of the frame that sent the message.
   /// - **Android**: Messages from iframes use the iframe's origin instead of its URL, and opaque origins use `about:blank`.
   ///   WebViews without `WebViewFeature.WEB_MESSAGE_LISTENER` use the tracked main frame URL for every frame, which may be stale or `about:blank` until `onPageStarted` runs.
+  /// - **Linux (Chromium/CEF)**: The request URL is the URL of the frame that posted the message.
   pub fn with_ipc_handler<F>(mut self, handler: F) -> Self
   where
     F: Fn(Request<String>) + 'static,
@@ -1206,7 +1216,7 @@ impl<'a> WebViewBuilder<'a> {
   /// - **Windows:** This will disable the HTML Drag and Drop APIs like `draggable="true"`,
   ///   since we replace the drag drop handler of WebView 2 on Windows.
   ///   `handler`'s return value is ignored on Windows.
-  /// - **Android / iOS:** Unsupported.
+  /// - **Android / iOS / Linux (Chromium/CEF):** Unsupported. On Linux the handler is ignored.
   pub fn with_drag_drop_handler<F>(mut self, handler: F) -> Self
   where
     F: Fn(DragDropEvent) -> bool + 'static,
@@ -1296,6 +1306,7 @@ impl<'a> WebViewBuilder<'a> {
   ///
   /// - macOS: This will call private functions on **macOS**. It is enabled in **debug** builds,
   ///   but requires `devtools` feature flag to actually enable it in **release** builds.
+  /// - Linux (Chromium/CEF): Opening devtools uses CEF's default devtools window.
   /// - Android: Open `chrome://inspect/#devices` in Chrome to get the devtools window. Wry's `WebView` devtools API isn't supported on Android.
   /// - iOS: Open Safari > Develop > [Your Device Name] > [Your WebView] to get the devtools window.
   pub fn with_devtools(mut self, devtools: bool) -> Self {
@@ -1339,7 +1350,7 @@ impl<'a> WebViewBuilder<'a> {
   ///
   /// - **Windows**: Fully supported via WebView2's PermissionRequested event.
   /// - **macOS / iOS**: Fully supported via WKUIDelegate's requestMediaCapturePermission.
-  /// - **Linux**: Fully supported via WebKitGTK's permission-request signal.
+  /// - **Linux**: Supported via CEF's `PermissionHandler` (media, geolocation, notifications, clipboard, MIDI, sensors and more).
   /// - **Android**: Supported via JNI bridge for geolocation, microphone, camera,
   ///   protected media, and MIDI requests. Android runtime permissions may still
   ///   trigger native OS prompts before access is granted.
@@ -1406,9 +1417,8 @@ impl<'a> WebViewBuilder<'a> {
   ///
   /// ## Platform-specific
   ///
-  /// - **Linux**: The page can copy, cut and paste with `document.execCommand()` without a user
-  ///   gesture, and read the clipboard with `navigator.clipboard` in response to one. By default, it
-  ///   can only copy and cut, and only in response to a user gesture.
+  /// - **Linux (Chromium/CEF)**: Currently ignored. Use [`Self::with_permission_handler`] with
+  ///   [`PermissionKind::ClipboardRead`] to control clipboard access instead.
   /// - **Windows**: The page can read the clipboard with `navigator.clipboard.read()` and
   ///   `navigator.clipboard.readText()` without WebView2's permission prompt. `document.execCommand()`
   ///   isn't affected. To decide in code instead, answer
@@ -1480,6 +1490,8 @@ impl<'a> WebViewBuilder<'a> {
   /// Set a proxy configuration for the webview. Supports HTTP CONNECT and SOCKSv5 proxies
   ///
   /// - **macOS**: Requires macOS 14.0+ and the `mac-proxy` feature flag to be enabled.
+  /// - **Linux (Chromium/CEF)**: Applies to the CEF process and therefore only to the first
+  ///   webview that initializes CEF.
   /// - **Android / iOS:** Not supported.
   pub fn with_proxy_config(mut self, configuration: ProxyConfig) -> Self {
     self.attrs.proxy_config = Some(configuration);
@@ -1490,7 +1502,7 @@ impl<'a> WebViewBuilder<'a> {
   ///
   /// ## Platform-specific:
   ///
-  /// - **macOS / Android / iOS:** Unsupported.
+  /// - **macOS / Android / iOS:** Unsupported on macOS/iOS; focused is supported by the Linux Chromium backend.
   pub fn with_focused(mut self, focused: bool) -> Self {
     self.attrs.focused = focused;
     self
@@ -1556,18 +1568,17 @@ impl<'a> WebViewBuilder<'a> {
   ///
   /// # Platform-specific:
   ///
-  /// - **Linux**: Only X11 is supported, if you want to support Wayland too, use [`WebViewBuilderExtUnix::build_gtk`].
-  ///
-  ///   Although this method only needs an X11 window handle, we use webkit2gtk, so you still need to initialize gtk
-  ///   by callling [`gtk::init`] and advance its loop alongside your event loop using [`gtk::main_iteration_do`].
-  ///   Checkout the [Platform Considerations](https://docs.rs/wry/latest/wry/#platform-considerations) section in the crate root documentation.
+  /// - **Linux**: Uses the Chromium (CEF) backend and only X11 window handles are supported for now.
+  ///   Call [`cef_execute_process`] at the start of `main` and let helper processes exit. CEF is
+  ///   initialized lazily; the CEF message pump is driven from GLib (for GTK/tao loops) or can be
+  ///   called manually with [`cef_do_message_loop_work`].
+  ///   Checkout the [Platform Considerations](https://docs.rs/funxbrowser/latest/wry/#platform-considerations) section in the crate root documentation.
   /// - **Windows**: The webview will auto-resize when the passed handle is resized.
   /// - **Linux (X11)**: Unlike macOS and Windows, the webview will not auto-resize and you'll need to call [`WebView::set_bounds`] manually.
   ///
   /// # Panics:
   ///
   /// - Panics if the provided handle was not supported or invalid.
-  /// - Panics on Linux, if [`gtk::init`] was not called in this thread.
   pub fn build<W: HasWindowHandle>(self, window: &'a W) -> Result<WebView> {
     self.error?;
 
@@ -1581,21 +1592,15 @@ impl<'a> WebViewBuilder<'a> {
   /// - **Windows**: This will create the webview as a child window of the `parent` window.
   /// - **macOS**: This will create the webview as a `NSView` subview of the `parent` window's
   ///   content view.
-  /// - **Linux**: This will create the webview as a child window of the `parent` window. Only X11
-  ///   is supported. This method won't work on Wayland.
-  ///
-  ///   Although this methods only needs an X11 window handle, you use webkit2gtk, so you still need to initialize gtk
-  ///   by callling [`gtk::init`] and advance its loop alongside your event loop using [`gtk::main_iteration_do`].
-  ///   Checkout the [Platform Considerations](https://docs.rs/wry/latest/wry/#platform-considerations) section in the crate root documentation.
-  ///
-  ///   If you want to support child webviews on X11 and Wayland at the same time,
-  ///   we recommend using [`WebViewBuilderExtUnix::build_gtk`] with [`gtk::Fixed`].
+  /// - **Linux**: Uses the Chromium (CEF) backend and creates the webview in a child X11 window of
+  ///   the `parent` window. Only X11 is supported; this method won't work on Wayland.
+  ///   Call [`cef_execute_process`] at the start of `main`. Checkout the
+  ///   [Platform Considerations](https://docs.rs/funxbrowser/latest/wry/#platform-considerations) section.
   /// - **Android/iOS:** Unsupported.
   ///
   /// # Panics:
   ///
-  /// - Panics if the provided handle was not support or invalid.
-  /// - Panics on Linux, if [`gtk::init`] was not called in this thread.
+  /// - Panics if the provided handle was not supported or invalid.
   pub fn build_as_child<W: HasWindowHandle>(self, window: &'a W) -> Result<WebView> {
     self.error?;
 
@@ -2062,17 +2067,11 @@ impl WebViewBuilderExtAndroid for WebViewBuilder<'_> {
   }
 }
 
-#[cfg(any(
-  target_os = "linux",
-  target_os = "dragonfly",
-  target_os = "freebsd",
-  target_os = "netbsd",
-  target_os = "openbsd",
-))]
+#[cfg(chromium)]
 #[derive(Default)]
 pub(crate) struct PlatformSpecificWebViewAttributes {
   extension_path: Option<PathBuf>,
-  related_view: Option<webkit2gtk::WebView>,
+  related_view: Option<cef::Browser>,
 }
 
 #[cfg(any(
@@ -2090,19 +2089,30 @@ pub trait WebViewBuilderExtUnix<'a> {
   ///   and will be added to the container using [`Fixed::put`](gtk::prelude::FixedExt::put) using the (x, y) bounds passed in.
   /// - For all other containers, it will be added using [`gtk::prelude::ContainerExt::add`]
   ///
-  /// # Panics:
+  /// ## Linux (Chromium/CEF) platform-specific:
   ///
-  /// - Panics if [`gtk::init`] was not called in this thread.
+  /// Requires GTK 3 and an X11 GDK display (Wayland is not supported yet). GTK is initialized
+  /// automatically if needed. Call [`cef_execute_process`] at the start of `main`.
   fn build_gtk<W>(self, widget: &'a W) -> Result<WebView>
   where
     W: gtk::prelude::IsA<gtk::Container>;
 
   /// Set the path from which to load extensions from.
+  ///
+  /// ## Linux (Chromium/CEF) platform-specific:
+  ///
+  /// Extensions are loaded through CEF's `--load-extension` command-line switch. Since CEF is
+  /// initialized once per process, this only applies to the first webview created in the process.
   fn with_extensions_path(self, path: impl Into<PathBuf>) -> Self;
 
   /// Creates a new webview sharing the same web process with the provided webview.
   /// Useful if you need to link a webview to another, for instance when using the [`WebViewBuilder::with_new_window_req_handler`].
-  fn with_related_view(self, webview: webkit2gtk::WebView) -> Self;
+  ///
+  /// ## Linux (Chromium/CEF) platform-specific:
+  ///
+  /// Chromium manages render processes automatically, so this is currently a no-op
+  /// kept for API compatibility.
+  fn with_related_view(self, webview: cef::Browser) -> Self;
 }
 
 #[cfg(any(
@@ -2128,7 +2138,7 @@ impl<'a> WebViewBuilderExtUnix<'a> for WebViewBuilder<'a> {
     self
   }
 
-  fn with_related_view(mut self, webview: webkit2gtk::WebView) -> Self {
+  fn with_related_view(mut self, webview: cef::Browser) -> Self {
     self.platform_specific.related_view.replace(webview);
     self
   }
@@ -2485,7 +2495,7 @@ impl WebViewExtWindows for WebView {
 }
 
 /// Additional methods on `WebView` that are specific to Linux.
-#[cfg(gtk)]
+#[cfg(chromium)]
 pub trait WebViewExtUnix: Sized {
   /// Create the webview inside a GTK container widget, such as GTK window.
   ///
@@ -2494,25 +2504,31 @@ pub trait WebViewExtUnix: Sized {
   ///   and will be added to the container using [`Fixed::put`](gtk::prelude::FixedExt::put) using the (x, y) bounds passed in.
   /// - For all other containers, it will be added using [`gtk::prelude::ContainerExt::add`]
   ///
-  /// # Panics:
+  /// ## Linux (Chromium/CEF) platform-specific:
   ///
-  /// - Panics if [`gtk::init`] was not called in this thread.
+  /// Requires GTK 3 and an X11 GDK display. GTK is initialized automatically if needed.
   fn new_gtk<W>(widget: &W) -> Result<Self>
   where
     W: gtk::prelude::IsA<gtk::Container>;
 
-  /// Returns Webkit2gtk Webview handle
-  fn webview(&self) -> webkit2gtk::WebView;
+  /// Returns the underlying Chromium Embedded Framework browser handle.
+  fn webview(&self) -> cef::Browser;
 
   /// Attaches this webview to the given Widget and removes it from the current one.
   ///
   /// A webview that moves from one [`gtk::Fixed`] to another keeps its position.
+  ///
+  /// ## Linux (Chromium/CEF) platform-specific:
+  ///
+  /// Only supported for webviews created with [`WebViewBuilderExtUnix::build_gtk`] or
+  /// [`WebViewExtUnix::new_gtk`]. Returns an error for webviews embedded directly into an X11
+  /// window.
   fn reparent<W>(&self, widget: &W) -> Result<()>
   where
     W: gtk::prelude::IsA<gtk::Container>;
 }
 
-#[cfg(gtk)]
+#[cfg(chromium)]
 impl WebViewExtUnix for WebView {
   fn new_gtk<W>(widget: &W) -> Result<Self>
   where
@@ -2521,7 +2537,7 @@ impl WebViewExtUnix for WebView {
     WebViewBuilder::new().build_gtk(widget)
   }
 
-  fn webview(&self) -> webkit2gtk::WebView {
+  fn webview(&self) -> cef::Browser {
     self.webview.webview.clone()
   }
 

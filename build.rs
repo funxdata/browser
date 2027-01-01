@@ -123,7 +123,14 @@ fn main() {
       || target.contains("netbsd")
       || target.contains("openbsd"));
   alias("linux", linux);
-  alias("gtk", cfg!(feature = "os-webview") && linux);
+  alias("chromium", cfg!(feature = "os-webview") && linux);
+
+  if linux && cfg!(feature = "os-webview") {
+    // Allow examples and tests in this crate to find the CEF libraries and
+    // resources copied next to the target directory by cef-dll-sys.
+    println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN");
+    println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN/..");
+  }
 }
 
 fn alias(alias: &str, condition: bool) {

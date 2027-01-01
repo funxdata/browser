@@ -8,6 +8,10 @@
 //! Then click the buttons and watch the terminal output.
 
 fn main() -> wry::Result<()> {
+  #[cfg(target_os = "linux")]
+  if let Some(code) = wry::cef_execute_process() {
+    std::process::exit(code);
+  }
   use tao::{
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoop},

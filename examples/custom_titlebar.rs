@@ -105,6 +105,10 @@ enum UserEvent {
 }
 
 fn main() -> wry::Result<()> {
+  #[cfg(target_os = "linux")]
+  if let Some(code) = wry::cef_execute_process() {
+    std::process::exit(code);
+  }
   let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
   let window = WindowBuilder::new()
     .with_decorations(false)

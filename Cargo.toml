@@ -1,24 +1,38 @@
 workspace = {}
 
 [package]
-name = "wry"
-version = "0.58.3"
-authors = ["Tauri Programme within The Commons Conservancy"]
+name = "funxbrowser"
+version = "0.1.0"
+authors = [
+  "Tauri Programme within The Commons Conservancy",
+  "funxdata",
+]
 edition = "2024"
 license = "Apache-2.0 OR MIT"
-description = "Cross-platform WebView rendering library"
+description = "Cross-platform WebView rendering library with a Chromium (CEF) backend on Linux"
 readme = "README.md"
-repository = "https://github.com/tauri-apps/wry"
-documentation = "https://docs.rs/wry"
+repository = "https://github.com/funxdata/browser"
+homepage = "https://github.com/funxdata/browser"
+documentation = "https://docs.rs/funxbrowser"
 categories = ["gui"]
+keywords = ["webview", "gui", "cef", "chromium", "desktop"]
 rust-version = "1.92"
-exclude = ["/.changes", "/.github", "/audits", "/wry-logo.svg"]
+exclude = ["/.changes", "/.github", "/audits", "/wry-logo.svg", "/todo"]
+
+[lib]
+# Keep the crate name usable as `wry::...` so existing examples, tests and
+# downstream code keep working after renaming the published package.
+name = "wry"
+path = "src/lib.rs"
 
 [package.metadata.docs.rs]
 no-default-features = true
 features = ["os-webview"]
+# The Linux backend links against CEF (downloaded and built by cef-dll-sys),
+# which is not available in the docs.rs build sandbox. Build docs for the
+# Windows/macOS targets instead.
+default-target = "x86_64-pc-windows-msvc"
 targets = [
-  "x86_64-unknown-linux-gnu",
   "x86_64-pc-windows-msvc",
   "x86_64-apple-darwin",
 ]
@@ -27,16 +41,16 @@ targets = [
 default = ["os-webview", "x11"]
 serde = ["dpi/serde"]
 devtools = []
-linux-body = ["webkit2gtk/v2_40", "os-webview"]
+linux-body = ["os-webview"]
 mac-proxy = []
 os-webview = [
-  "javascriptcore-rs",
-  "webkit2gtk",
-  "webkit2gtk-sys",
+  "dep:cef",
   "dep:gtk",
-  "soup3",
+  "dep:gdkx11",
+  "dep:x11-dl",
 ]
-x11 = ["x11-dl", "gdkx11", "tao/x11"]
+linux-cef = ["os-webview"]
+x11 = ["tao/x11"]
 tracing = ["dep:tracing"]
 
 [dependencies]
@@ -48,14 +62,10 @@ dpi = "0.1"
 cookie = "0.18"
 
 [target."cfg(any(target_os = \"linux\", target_os = \"dragonfly\", target_os = \"freebsd\", target_os = \"openbsd\", target_os = \"netbsd\"))".dependencies]
-javascriptcore-rs = { version = "2", features = ["v2_28"], optional = true }
-webkit2gtk = { version = "3", features = ["v2_38"], optional = true }
-webkit2gtk-sys = { version = "3", optional = true }
+cef = { version = "158.1.1", default-features = false, optional = true }
 gtk = { version = "0.19.0", optional = true }
-soup3 = { version = "0.9.0", optional = true }
 x11-dl = { version = "2.21", optional = true }
 gdkx11 = { version = "0.19.0", optional = true }
-percent-encoding = "2.3"
 dirs = "7"
 
 [target."cfg(any(target_os = \"linux\", target_os = \"dragonfly\", target_os = \"freebsd\", target_os = \"openbsd\", target_os = \"netbsd\"))".dev-dependencies]
@@ -225,4 +235,4 @@ dom_query = { version = "0.30.0", default-features = false }
 
 [lints.rust.unexpected_cfgs]
 level = "warn"
-check-cfg = ["cfg(linux)", "cfg(gtk)"]
+check-cfg = ["cfg(linux)", "cfg(chromium)"]
